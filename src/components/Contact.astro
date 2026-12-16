@@ -1,4 +1,5 @@
 ---
+import { SECTION_IDS } from "../data/site";
 // The teaser form — the site's entire conversion path. Field names, max
 // lengths, and enum values are a cross-repo contract with the gr8gray-forms
 // Worker, single-sourced in src/lib/teaserContract.ts. Read that file's
@@ -10,7 +11,6 @@ import {
   TEASER_FIELD_MAX,
   TEASER_PATH,
 } from "../lib/teaserContract";
-import { SECTION_IDS } from "../data/site";
 
 const formsOrigin = import.meta.env.PUBLIC_FORMS_ORIGIN ?? DEFAULT_FORMS_ORIGIN;
 const formEndpoint = `${formsOrigin}${TEASER_PATH}`;
@@ -90,6 +90,9 @@ const [B_LT2K, B_2TO5K, B_5TO10K, B_10TO25K, B_GT25K, B_UNSURE] = BUDGET_VALUES;
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
+  import { CONTACT_EMAIL } from "../data/site";
+
+  const contactEmail = CONTACT_EMAIL.toUpperCase();
   const form = document.getElementById("teaser-form") as HTMLFormElement | null;
   const status = document.getElementById("form-status");
   if (form && status) {
@@ -110,12 +113,12 @@ const [B_LT2K, B_2TO5K, B_5TO10K, B_10TO25K, B_GT25K, B_UNSURE] = BUDGET_VALUES;
           form.reset();
         } else {
           const body = await r.text();
-          status.textContent = `ERROR ${r.status} · EMAIL ERIC@GR8GRAY.DEV`;
+          status.textContent = `ERROR ${r.status} · EMAIL ${contactEmail}`;
           status.className = "form-status err";
           console.error(body);
         }
       } catch (err) {
-        status.textContent = "NETWORK ERROR · EMAIL ERIC@GR8GRAY.DEV";
+        status.textContent = `NETWORK ERROR · EMAIL ${contactEmail}`;
         status.className = "form-status err";
         console.error(err);
       }

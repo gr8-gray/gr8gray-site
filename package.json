@@ -7,7 +7,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "prepare": "lefthook install",
+    "check": "node .guardrails/bin/kit.mjs check .",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.0",
@@ -15,6 +18,10 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.0"
+    "@astrojs/check": "^0.9.12",
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.62.0",
+    "lefthook": "^2.3.3",
+    "typescript": "^5.9.3"
   }
 }

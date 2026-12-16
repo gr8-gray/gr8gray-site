@@ -1,0 +1,29 @@
+{
+  "authorEmail": {
+    "allow": [
+      "169623101+gr8-gray@users.noreply.github.com"
+    ]
+  },
+  "publicText": {
+    "allowEmails": [
+      "eric@gr8gray.dev",
+      "noreply@gr8gray.dev"
+    ]
+  },
+  "noDebug": {
+    "allow": []
+  },
+  "externalRules": [],
+  "singleSource": {
+    "home": "src/data/site.ts",
+    "literals": [
+      "CHALMETTE, LA",
+      "LONGSCROLL-PANTHEON-V1",
+      "eric@gr8gray.dev",
+      "ERIC@GR8GRAY.DEV"
+    ]
+  },
+  "typecheck": {
+    "cmd": "npx astro check"
+  }
+}

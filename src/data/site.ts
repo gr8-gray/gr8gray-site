@@ -10,6 +10,10 @@
  * in comments here or the CSS bundle grows and its hash churns.) */
 export const SITE_DOMAIN = "gr8gray.dev";
 
+/** Public contact address. The form's error messages show it upper-cased,
+ * so call sites use `.toUpperCase()` rather than a second copy of the text. */
+export const CONTACT_EMAIL = "eric@gr8gray.dev";
+
 /** Anchor contract for the single-page layout. Each id is both a
  * `<section id>` and a Nav href target; e2e/home.spec.ts walks every nav
  * anchor, so a rename here without updating BOTH ends fails the suite. */
