@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Keep tooling files out of the class scan. */
+@source not "../../.guardrails";
 
 @theme {
   --font-sans: "IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif";
