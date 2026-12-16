@@ -13,7 +13,13 @@
   "noDebug": {
     "allow": []
   },
-  "externalRules": [],
+  "externalRules": [
+    "GK-E2E-GATE",
+    "GK-E2E-HAPPY",
+    "GK-E2E-MOBILE",
+    "GK-DEPLOYED-SHA",
+    "GK-CONTRACT-E2E"
+  ],
   "singleSource": {
     "home": "src/data/site.ts",
     "literals": [

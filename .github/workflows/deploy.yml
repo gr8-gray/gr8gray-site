@@ -1,27 +1,89 @@
 name: Deploy site to Cloudflare Pages
+# Two builds of the same commit. The production build is checked read-only on a
+# preview URL; the test build gets a full form submission against the test forms
+# Worker. Only then are the already tested production files deployed to main.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# One deploy at a time, in order; never cancel one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     permissions:
       contents: read
       deployments: write
+    env:
+      GIT_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: "20", cache: "npm" }
       - run: npm ci
-      - name: Build
-        run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      - name: Build for production
         env:
           PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.PUBLIC_TURNSTILE_SITE_KEY }}
           PUBLIC_FORMS_ORIGIN: ${{ secrets.PUBLIC_FORMS_ORIGIN }}
-      - name: Deploy to Cloudflare Pages
+        run: |
+          npm run build
+          node scripts/assert-prod-build.mjs
+          mv dist dist-prod
+      - name: Build for the test forms Worker
+        env:
+          BUILD_PROFILE: test
+          PUBLIC_FORMS_ORIGIN: ${{ secrets.FORMS_TEST_ORIGIN }}
+        run: |
+          test -n "$PUBLIC_FORMS_ORIGIN" || { echo "::error::FORMS_TEST_ORIGIN is not set"; exit 1; }
+          npm run build
+          mv dist dist-test
+
+      - name: Preview the production build
+        id: preview
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=gr8gray-site --branch=main
+          command: pages deploy dist-prod --project-name=gr8gray-site --branch=preview
+      - name: Preview the test build
+        id: happy
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-test --project-name=gr8gray-site --branch=happy
+      - name: Read-only checks on the production build
+        env:
+          E2E_BASE_URL: ${{ steps.preview.outputs.deployment-url }}
+        run: |
+          .github/scripts/wait-for-version.sh "$E2E_BASE_URL" "$GIT_SHA"
+          npx playwright test
+      - name: Full form submission on the test build
+        env:
+          E2E_BASE_URL: ${{ steps.happy.outputs.deployment-url }}
+          E2E_HAPPY: "1"
+        run: |
+          .github/scripts/wait-for-version.sh "$E2E_BASE_URL" "$GIT_SHA"
+          npx playwright test e2e/happy-path.spec.ts
+
+      - name: Deploy the tested files to production
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-prod --project-name=gr8gray-site --branch=main
+      - name: Production serves this commit
+        run: .github/scripts/wait-for-version.sh https://gr8gray.dev "$GIT_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 14

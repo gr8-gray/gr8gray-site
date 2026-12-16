@@ -12,13 +12,19 @@ import {
   TEASER_PATH,
 } from "../lib/teaserContract";
 
-const formsOrigin = import.meta.env.PUBLIC_FORMS_ORIGIN ?? DEFAULT_FORMS_ORIGIN;
+// `||`, not `??`: a missing CI secret arrives as an empty string.
+const formsOrigin = import.meta.env.PUBLIC_FORMS_ORIGIN || DEFAULT_FORMS_ORIGIN;
 const formEndpoint = `${formsOrigin}${TEASER_PATH}`;
-// Fallback is Cloudflare's published always-passes dev sitekey. The real key
-// is baked in at `astro build` time from PUBLIC_TURNSTILE_SITE_KEY — rotating
-// it requires a site redeploy, not just a secret update.
+// The real key is baked in at `astro build` time from PUBLIC_TURNSTILE_SITE_KEY
+// — rotating it requires a site redeploy, not just a secret update. Only
+// `astro dev` and test builds may fall back to Cloudflare's published
+// always-passes key: in production the Worker would reject every submission.
+const testKeyAllowed =
+  import.meta.env.DEV || import.meta.env.BUILD_PROFILE === "test";
 const turnstileSiteKey =
-  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+  (testKeyAllowed ? "1x00000000000000000000AA" : "");
+if (!turnstileSiteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
 // Positional destructuring: order comes from the contract arrays and equals
 // the rendered <option> order. Labels below are presentation-only copy.
 const [DL_HARD, DL_SOFT, DL_FLEX] = DEADLINE_VALUES;
