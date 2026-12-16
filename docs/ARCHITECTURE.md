@@ -36,7 +36,8 @@ public/                   Static assets: work screenshots, pantheon art, favicon
 .env.example              The two build-time env vars (see below)
 e2e/                      Playwright specs against the LIVE site (see E2E policy)
 .github/workflows/
-  deploy.yml              Push to main → build → Cloudflare Pages deploy
+  deploy.yml              Push to main → previews → E2E → Cloudflare Pages deploy
+  pr.yml                  Every spec against a local test build, on each PR
   e2e.yml                 Weekly + manual E2E run against production
 ```
 
@@ -86,7 +87,8 @@ in lockstep, and each carries a header pointing at the other.
 - **CORS (cross-repo, cannot be single-sourced):** the worker allowlists
   `https://gr8gray.dev`, `https://www.gr8gray.dev`, `http://localhost:4321`
   (`ORIGIN_ALLOWLIST` in `gr8gray-forms/src/contract.ts`). A new site origin
-  (preview URL, apex change) will silently break the form until added there.
+  (apex change, new domain) will silently break the form until added there. Preview
+  URLs (`*.gr8gray-site.pages.dev`) are allowed by the test Worker only.
 - **Build-time env baking:** `PUBLIC_FORMS_ORIGIN` and `PUBLIC_TURNSTILE_SITE_KEY`
   are inlined at `astro build` time (from GitHub secrets in CI). Rotating the
   Turnstile key or moving the worker requires a site **redeploy**, not just a
@@ -94,21 +96,38 @@ in lockstep, and each carries a header pointing at the other.
 
 ## Deploy path
 
-Push to `main` → `.github/workflows/deploy.yml` → `npm ci` → `astro build`
-(with the two PUBLIC_ env secrets) → `wrangler pages deploy dist
---project-name=gr8gray-site` → Cloudflare Pages serves gr8gray.dev.
-No staging environment; main is production.
+Push to `main` → `.github/workflows/deploy.yml`, one job, in this order:
+
+1. Build twice: the **production build** (real Turnstile key, production forms Worker), refused by
+   `scripts/assert-prod-build.mjs` if it contains any test setting, and the **test build** (`BUILD_PROFILE=test`,
+   test forms Worker).
+2. Deploy both as Cloudflare Pages previews.
+3. Read-only specs against the production build's preview, and a full form submission against the test build's.
+4. Deploy the same, already tested production files to `main`, which serves gr8gray.dev.
+5. Confirm `https://gr8gray.dev/version.txt` is this commit.
+
+A failure before step 4 leaves production as it was. A build without `PUBLIC_TURNSTILE_SITE_KEY` fails unless
+`BUILD_PROFILE=test`. Roll back in the Cloudflare dashboard (Pages → gr8gray-site → Deployments).
+
+The test Worker's address is kept out of the repo: CI secret `FORMS_TEST_ORIGIN`.
 
 ## E2E policy (STOP 19)
 
-- Specs live in `e2e/`, run with Playwright (chromium) against the **live site**
-  (`E2E_BASE_URL` overrides, defaults to https://gr8gray.dev).
-- Covered: home renders, all five sections present, nav anchors, form renders
-  with the full field contract, client-side validation blocks empty submit.
-- **Tests must never submit a real lead** — every accepted POST emails Eric.
-  The specs abort any request to the forms origin as a guardrail; keep that.
-- CI: `.github/workflows/e2e.yml` — `workflow_dispatch` + Mondays 14:00 UTC.
-- Run locally: `npx playwright install chromium && npx playwright test`.
+- Specs live in `e2e/` and run in Playwright as desktop, Android and iPhone (Chromium for all three, so Safari's own
+  rendering bugs are not covered).
+- `npx playwright test` is read-only and targets the **live site** (`E2E_BASE_URL` overrides): sections, nav anchors,
+  the field contract, client-side validation, and on phones no sideways scroll and centered background figures.
+- `E2E_HAPPY=1` adds `happy-path.spec.ts`, a full submission. It needs a test build, and it blocks the production
+  forms origin itself.
+- **Tests must never submit a real lead** — every POST accepted by the production Worker emails Eric.
+- CI: `pr.yml` on each PR, `deploy.yml` before each release, `e2e.yml` against production on Mondays 14:00 UTC.
+
+Run the full path locally, with `npx wrangler dev --env test --port 8788` running in gr8gray-forms:
+
+```sh
+BUILD_PROFILE=test PUBLIC_FORMS_ORIGIN=http://localhost:8788 npm run build && npx astro preview
+E2E_HAPPY=1 E2E_BASE_URL=http://localhost:4321 npx playwright test
+```
 
 ## Known traps
 
@@ -121,5 +140,7 @@ No staging environment; main is production.
   change the built HTML directly; there is no separate JS asset.
 - Google Fonts are loaded from CDN; the page depends on network fonts (accepted trade-off).
 - Turnstile dev key `1x00000000000000000000AA` always passes client-side but the
-  live worker still rejects its tokens — local form testing needs the local worker
-  (`wrangler dev` in gr8gray-forms, `PUBLIC_FORMS_ORIGIN=http://localhost:8787`).
+  live worker still rejects its tokens — local form testing needs the local test env
+  (see "E2E policy").
+- The two `!important` declarations in global.css's phone block are needed: the desktop
+  rules are more specific. `e2e/mobile.spec.ts` covers them; never apply Biome's `--unsafe` fix.
