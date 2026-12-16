@@ -69,15 +69,15 @@ in lockstep, and each carries a header pointing at the other.
 - Payload fields — names, max lengths, and enum values are validated server-side
   and must match exactly:
 
-  | field | constraint |
-  |---|---|
-  | `name_email` | string, ≤200 |
-  | `one_liner` | string, ≤500 |
-  | `success_metric` | string, ≤500 |
-  | `deadline` | `hard` \| `soft` \| `flexible` |
-  | `budget` | `lt2k` \| `2to5k` \| `5to10k` \| `10to25k` \| `gt25k` \| `unsure` |
-  | `examples` | string, ≤1000 |
-  | `cf-turnstile-response` | Turnstile token (widget injects it into FormData) |
+  | field                   | constraint                                                        |
+  | ----------------------- | ----------------------------------------------------------------- |
+  | `name_email`            | string, ≤200                                                      |
+  | `one_liner`             | string, ≤500                                                      |
+  | `success_metric`        | string, ≤500                                                      |
+  | `deadline`              | `hard` \| `soft` \| `flexible`                                    |
+  | `budget`                | `lt2k` \| `2to5k` \| `5to10k` \| `10to25k` \| `gt25k` \| `unsure` |
+  | `examples`              | string, ≤1000                                                     |
+  | `cf-turnstile-response` | Turnstile token (widget injects it into FormData)                 |
 
 - Responses the inline script handles: `200 {ok,id}` success; `202` submission
   saved but email delivery failed (still shown as success); `400` validation;

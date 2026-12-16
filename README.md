@@ -13,7 +13,7 @@ npm run dev
 
 Cloudflare Pages → connect this repo → build command `npm run build` → output `dist/`.
 
-DNS: `gr8gray.dev` is on Cloudflare (account `ericgray928@live.com`).
+DNS: `gr8gray.dev` is on Cloudflare.
 
 ## Form backend
 
@@ -30,4 +30,4 @@ Single page, anchored sections:
 - `#about` — short bio
 - `#contact` — 6-field teaser form (Phase A: manual reply within 24 hr)
 
-Copy lives at `freelance/about-draft-v2.md` and `freelance/portfolio-blurbs-v1.md` in the vault.
+Copy lives in `src/data/` (`about.ts`, `portfolio.ts`) and the section components in `src/components/`.

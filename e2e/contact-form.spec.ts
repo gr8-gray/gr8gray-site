@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 // Customer path, step 2: the teaser form — the entire point of the site.
 // These specs verify the form's contract with gr8gray-forms WITHOUT ever
@@ -39,11 +39,15 @@ test.describe("teaser form", () => {
     // Enum options must match the worker's allowlists exactly.
     const budgetValues = await form
       .locator('select[name="budget"] option')
-      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+      .evaluateAll((os) =>
+        os.map((o) => (o as HTMLOptionElement).value).filter(Boolean),
+      );
     expect(budgetValues.sort()).toEqual([...BUDGET_VALUES].sort());
     const deadlineValues = await form
       .locator('select[name="deadline"] option')
-      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+      .evaluateAll((os) =>
+        os.map((o) => (o as HTMLOptionElement).value).filter(Boolean),
+      );
     expect(deadlineValues.sort()).toEqual([...DEADLINE_VALUES].sort());
 
     // Turnstile container must be present — without it the worker 403s
@@ -60,8 +64,13 @@ test.describe("teaser form", () => {
 
     const validity = await form.evaluate((f) => {
       const el = f as HTMLFormElement;
-      const firstInvalid = el.querySelector(":invalid") as HTMLInputElement | null;
-      return { valid: el.checkValidity(), firstInvalid: firstInvalid?.name ?? null };
+      const firstInvalid = el.querySelector(
+        ":invalid",
+      ) as HTMLInputElement | null;
+      return {
+        valid: el.checkValidity(),
+        firstInvalid: firstInvalid?.name ?? null,
+      };
     });
     expect(validity.valid).toBe(false);
     expect(validity.firstInvalid).toBe("name_email");
@@ -73,13 +82,19 @@ test.describe("teaser form", () => {
 
   test("partially filled form still blocks submit", async ({ page }) => {
     const form = page.locator("form#teaser-form");
-    await form.locator('[name="name_email"]').fill("Playwright Bot · noreply@example.com");
-    await form.locator('[name="one_liner"]').fill("E2E validation probe — not a lead");
+    await form
+      .locator('[name="name_email"]')
+      .fill("Playwright Bot · noreply@example.com");
+    await form
+      .locator('[name="one_liner"]')
+      .fill("E2E validation probe — not a lead");
 
     await form.getByRole("button", { name: /submit/i }).click();
 
     // Remaining required fields keep the form invalid; nothing was sent.
-    expect(await form.evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(false);
+    expect(
+      await form.evaluate((f) => (f as HTMLFormElement).checkValidity()),
+    ).toBe(false);
     await expect(page.locator("#form-status")).toHaveText("");
   });
 });

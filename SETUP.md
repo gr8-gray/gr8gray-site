@@ -22,6 +22,7 @@ shipping from GitHub Actions. Order matters. Total time ~20 min.
 > Continue with step A below to provision the secrets that make them pass.
 
 Repos:
+
 - Site: https://github.com/gr8-gray/gr8gray-site
 - Worker: https://github.com/gr8-gray/gr8gray-forms
 
@@ -91,17 +92,17 @@ npx wrangler secret put NOTIFY_FROM           # noreply@gr8gray.dev  (must be on
 
 Set on **both** `gr8-gray/gr8gray-site` and `gr8-gray/gr8gray-forms`:
 
-| Name                     | Value source                       |
-| ------------------------ | ---------------------------------- |
-| `CLOUDFLARE_API_TOKEN`   | step A (the token string)          |
-| `CLOUDFLARE_ACCOUNT_ID`  | step A (the account ID)            |
+| Name                    | Value source              |
+| ----------------------- | ------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | step A (the token string) |
+| `CLOUDFLARE_ACCOUNT_ID` | step A (the account ID)   |
 
 Set on `gr8-gray/gr8gray-site` only:
 
-| Name                          | Value                              |
-| ----------------------------- | ---------------------------------- |
-| `PUBLIC_TURNSTILE_SITE_KEY`   | step C (site key)                  |
-| `PUBLIC_FORMS_ORIGIN`         | `https://forms.gr8gray.dev`        |
+| Name                        | Value                       |
+| --------------------------- | --------------------------- |
+| `PUBLIC_TURNSTILE_SITE_KEY` | step C (site key)           |
+| `PUBLIC_FORMS_ORIGIN`       | `https://forms.gr8gray.dev` |
 
 CLI form (paste value at the prompt):
 
@@ -120,6 +121,7 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --repo gr8-gray/gr8gray-forms
 ## F. First CI run + custom domains  (~5 min)
 
 1. Trigger the workflows (either push any small commit, or run manually):
+
    ```bash
    gh workflow run "Deploy site to Cloudflare Pages" --repo gr8-gray/gr8gray-site
    gh workflow run "Deploy Worker"                   --repo gr8-gray/gr8gray-forms
@@ -145,6 +147,7 @@ Then:
 1. Open https://gr8gray.dev, fill out the contact form, submit.
 2. Check the inbox at `NOTIFY_TO` — email should arrive within seconds.
 3. Confirm the audit row landed in KV:
+
    ```bash
    cd <path-to>/gr8gray-forms
    npx wrangler kv key list --binding FORM_LOG --remote

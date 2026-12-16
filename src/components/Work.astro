@@ -7,7 +7,8 @@ import { portfolio } from "../data/portfolio";
 import { SECTION_IDS } from "../data/site";
 
 const pad = (n: number) => n.toString().padStart(2, "0");
-const domain = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const domain = (url: string) =>
+  url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const stackTag = (stack: string) => stack.replace(/\.$/, "").toUpperCase();
 const total = portfolio.length;
 ---
@@ -24,12 +25,12 @@ const total = portfolio.length;
 
     <div class="stage-wrap">
       <div class="stage" id="workStage">
-        <button type="button" class="stage-chev stage-chev-prev" id="workPrev" aria-label="Previous project">
+        <button type="button" class="stage-chev stage-chev-prev" id="workPrev" aria-label="Previous project" title="Previous project">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <button type="button" class="stage-chev stage-chev-next" id="workNext" aria-label="Next project">
+        <button type="button" class="stage-chev stage-chev-next" id="workNext" aria-label="Next project" title="Next project">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
@@ -78,6 +79,7 @@ const total = portfolio.length;
             class={`stage-dot${i === 0 ? " is-active" : ""}`}
             data-index={i}
             aria-label={`Go to project ${pad(i + 1)}`}
+            title={`Go to project ${pad(i + 1)}`}
           ></button>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 // Customer path, step 1: a visitor lands on the page and every section of the
 // pitch is actually there. If any of these fail, the funnel is broken before
@@ -14,7 +14,10 @@ test.describe("home page renders", () => {
   test("loads with the expected title and headline", async ({ page }) => {
     await expect(page).toHaveTitle(/gr8gray\.dev/i);
     await expect(
-      page.getByRole("heading", { level: 1, name: /ship your site in two weeks/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /ship your site in two weeks/i,
+      }),
     ).toBeVisible();
   });
 
@@ -36,11 +39,16 @@ test.describe("home page renders", () => {
     // is the most likely regression on a single-page layout.
     for (const href of new Set(hrefs)) {
       if (!href || href === "#") continue;
-      await expect(page.locator(href).first(), `anchor target ${href}`).toBeAttached();
+      await expect(
+        page.locator(href).first(),
+        `anchor target ${href}`,
+      ).toBeAttached();
     }
   });
 
-  test("portfolio shows at least one work card with a link", async ({ page }) => {
+  test("portfolio shows at least one work card with a link", async ({
+    page,
+  }) => {
     const workLinks = page.locator('#work a[href^="http"]');
     expect(await workLinks.count()).toBeGreaterThan(0);
   });
