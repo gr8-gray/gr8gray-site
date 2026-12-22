@@ -37,12 +37,14 @@ test("terms, prices and trust lines are the approved ones", async ({
   await expect(sheet).toContainText(
     `${OFFER.after} a month if you want them, or take the site elsewhere`,
   );
+  await expect(sheet).toContainText(`${OFFER.ads} more a month`);
+  await expect(sheet).toContainText("Nobody can promise how many calls");
   for (const fact of bio.facts) {
     await expect(page.locator(".who")).toContainText(fact);
   }
   const text = (await page.locator("main").textContent()) ?? "";
   expect([...new Set(text.match(/\$\d[\d.,]*\b/g))].sort()).toEqual(
-    [OFFER.down, OFFER.monthly, OFFER.after].sort(),
+    [OFFER.down, OFFER.monthly, OFFER.after, OFFER.ads].sort(),
   );
   // Eric's number is not published, and the sample's is made up.
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);

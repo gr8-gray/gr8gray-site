@@ -6,6 +6,7 @@ export const OFFER = {
   monthly: "$150",
   months: 12,
   after: "$50",
+  ads: "$25",
 } as const;
 
 /** Address of the live sample site. While empty, no link to it is shown. */
@@ -13,16 +14,28 @@ export const SAMPLE_SITE_URL: string = "";
 
 export const included = [
   {
-    name: "Pages for your work",
-    text: "Your services, your job photos and the areas you cover, in your colors.",
+    name: "A site for your work",
+    text: "Your services, job photos and areas, in your colors, with your number one tap away.",
   },
   {
     name: "A quote form for your trade",
     text: "It asks what you need to know before you call back, and goes to your email.",
   },
   {
-    name: "Your number, one tap away",
-    text: "Call and quote buttons stay in reach on a phone.",
+    name: "Your Google profile, kept current",
+    text: "I set it up or fix it, and match your name and number on the main directories. You own it.",
+  },
+  {
+    name: "One finished job a month",
+    text: "Text me a photo and a sentence. I add the job to your site and post it on Google. Forgot? I use one of your older photos.",
+  },
+  {
+    name: "An easy way to ask for reviews",
+    text: "A link to text your customers, and a card with a code they can scan.",
+  },
+  {
+    name: "A short report each month",
+    text: "What I did, how many quote requests came in, and the calls Google counted.",
   },
   {
     name: "Hosting and small changes",
