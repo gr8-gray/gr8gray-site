@@ -9,8 +9,12 @@ submission. The form is handled by a **separate repo** — `gr8-gray/gr8gray-for
 
 ```
 astro.config.mjs          Astro config: site=https://gr8gray.dev, Tailwind v4 via Vite plugin
-src/pages/index.astro     The only page. Assembles components in order:
+src/pages/index.astro     The home page. Assembles components in order:
                           Hero → Work → ProductEngineering → About → Contact (+ Nav in components, Footer)
+src/pages/contractors.astro  Light landing page for contractors at /contractors/. Own stylesheet
+                          (src/styles/contractors.css, no global.css), text and prices in
+                          src/data/contractors.ts, own short form (ContractorForm.astro, same
+                          forms contract). Set SAMPLE_SITE_URL to show the sample site link.
 src/lib/
   teaserContract.ts       SINGLE SOURCE for the form's field names, max lengths, and
                           enum values. The in-repo half of the cross-repo contract with

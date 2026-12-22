@@ -1,0 +1,80 @@
+---
+// The short form on /contractors: the three fields the forms Worker requires.
+// Same endpoint and rules as Contact.astro; see src/lib/teaserContract.ts.
+import { CONTACT_EMAIL } from "../data/site";
+import {
+  DEFAULT_FORMS_ORIGIN,
+  EMAIL_PATTERN,
+  TEASER_FIELD_MAX,
+  TEASER_PATH,
+} from "../lib/teaserContract";
+
+const endpoint = `${import.meta.env.PUBLIC_FORMS_ORIGIN || DEFAULT_FORMS_ORIGIN}${TEASER_PATH}`;
+// Same rule as Contact.astro: the always-passes key is for dev and test builds.
+const testKeyAllowed =
+  import.meta.env.DEV || import.meta.env.BUILD_PROFILE === "test";
+const siteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+  (testKeyAllowed ? "1x00000000000000000000AA" : "");
+if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
+---
+
+<form id="contractor-form" action={endpoint} method="POST" data-email={CONTACT_EMAIL}>
+  <label for="name">Your name</label>
+  <input id="name" name="name" type="text" autocomplete="name" required maxlength={TEASER_FIELD_MAX.name} />
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required maxlength={TEASER_FIELD_MAX.email} pattern={EMAIL_PATTERN} title="An email address, like name@example.com" />
+
+  <label for="one_liner">What kind of work do you do, and where?</label>
+  <textarea id="one_liner" name="one_liner" rows="3" required maxlength={TEASER_FIELD_MAX.one_liner} aria-describedby="one_liner-hint"></textarea>
+  <p id="one_liner-hint" class="hint">If you have a website now, add its address.</p>
+
+  <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light" data-appearance="interaction-only"></div>
+  <button class="button" type="submit">Send</button>
+  <p id="form-status" role="status"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contractor-form");
+  const status = document.querySelector<HTMLElement>("#form-status");
+  if (form && status) {
+    // The spam check is only fetched when the form is about two screens away.
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        const s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+        s.async = true;
+        document.head.append(s);
+      },
+      { rootMargin: "1500px" },
+    ).observe(form);
+
+    const button = form.querySelector("button");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.className = "";
+      status.textContent = "Sending…";
+      if (button) button.disabled = true;
+      let ok = false;
+      try {
+        const r = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        ok = r.ok;
+      } catch {
+        // Offline or blocked: shown below like any other failure.
+      }
+      if (button) button.disabled = false;
+      status.className = ok ? "ok" : "failed";
+      status.textContent = ok
+        ? "Sent. I'll reply within 24 hours."
+        : `That did not send. Please email ${form.dataset.email}.`;
+      if (ok) form.reset();
+    });
+  }
+</script>

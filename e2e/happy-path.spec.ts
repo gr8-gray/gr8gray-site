@@ -55,3 +55,32 @@ for (const withDetails of [false, true]) {
     );
   });
 }
+
+test("the short form on /contractors submits and shows success", async ({
+  page,
+}) => {
+  await page.route(`${DEFAULT_FORMS_ORIGIN}/**`, (route) => route.abort());
+
+  await page.goto("/contractors/#start", { waitUntil: "domcontentloaded" });
+  const form = page.locator("form#contractor-form");
+  expect(await form.getAttribute("action")).not.toContain(DEFAULT_FORMS_ORIGIN);
+
+  await form.locator('[name="name"]').fill("E2E Happy Path");
+  await form.locator('[name="email"]').fill("noreply@example.com");
+  await form.locator('[name="one_liner"]').fill("contractors page, not a lead");
+  await expect(form.locator('[name="cf-turnstile-response"]')).toHaveValue(
+    /.+/,
+    { timeout: 30_000 },
+  );
+
+  const answered = page.waitForResponse(
+    (r) => r.url().endsWith(TEASER_PATH) && r.request().method() === "POST",
+  );
+  await form.getByRole("button", { name: "Send" }).click();
+  const response = await answered;
+  expect(response.status()).toBe(200);
+  expect((await response.json()).dryRun).toBe(true);
+  await expect(page.locator("#form-status")).toHaveText(
+    "Sent. I'll reply within 24 hours.",
+  );
+});
