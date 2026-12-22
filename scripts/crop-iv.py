@@ -4,7 +4,7 @@ screenshots so the cards match the rhythm of the other 4 portfolio shots.
 from PIL import Image
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "public" / "work"
+ROOT = Path(__file__).resolve().parent.parent / "src" / "assets" / "work"
 CROP_TOP = 65  # Firefox tabs + URL bar height in 1920x1032 capture
 
 for name in ("iv-home", "iv-shop"):

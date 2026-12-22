@@ -24,7 +24,7 @@ src/components/
   ProductEngineering.astro <section id="pantheon"> "Personal firmware." — the four-figures block
   About.astro             <section id="how"> "Process — five steps, no surprises."
   Contact.astro           <section id="contact"> — the teaser form + submit JS. THE money component.
-  PantheonBackground.astro Decorative scroll-reactive background (images in public/pantheon/)
+  PantheonBackground.astro Decorative scroll-reactive background (images in src/assets/pantheon/)
   Footer.astro            Footer
 src/data/
   portfolio.ts            Portfolio entries (typed). Add/edit work items HERE, not in Work.astro.
@@ -32,7 +32,11 @@ src/data/
   site.ts                 Shared literals used by 2+ components: SECTION_IDS (anchor
                           contract), SITE_DOMAIN, LOCATION, REVISION. Edit here, not inline.
 src/styles/global.css     All styling. Fonts: Cormorant Garamond / IBM Plex Mono / IBM Plex Sans.
-public/                   Static assets: work screenshots, pantheon art, favicon
+src/assets/               Work screenshots and pantheon art as PNG sources; the build
+                          publishes resized WebP copies, never the PNGs
+public/                   Files served as they are: favicon, portrait, robots.txt,
+                          sitemap.xml, og.png (1200x630 link preview)
+design-archive/           Kept source art that must not be published
 .env.example              The two build-time env vars (see below)
 e2e/                      Playwright specs against the LIVE site (see E2E policy)
 .github/workflows/
@@ -131,7 +135,10 @@ E2E_HAPPY=1 E2E_BASE_URL=http://localhost:4321 npx playwright test
 
 ## Known traps
 
-- `hephaestus-manual.png.bak` in public/pantheon/ is a kept manual crop — don't "clean it up".
+- `hephaestus-manual.png.bak` in design-archive/ is a kept manual crop — don't "clean it up".
+- The pantheon busts load by script (`data-src`), not `loading="lazy"`: their layer is fixed on
+  screen, so the browser would fetch all four at first load. `e2e/images.spec.ts` covers it.
+- robots.txt, sitemap.xml and og.png are written by hand. A new page needs a sitemap entry.
 - Tailwind v4 scans EVERY src file (including .ts and comments) for class
   candidates. A bare utility word in a comment (e.g. the u-word for
   "capitalized") adds dead CSS and churns the bundle hash.
