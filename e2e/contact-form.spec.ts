@@ -74,7 +74,7 @@ test.describe("teaser form", () => {
 
     // Native constraint validation fires before the JS submit handler,
     // so clicking with empty required fields must produce no network call.
-    await form.getByRole("button", { name: /submit/i }).click();
+    await form.getByRole("button", { name: /send/i }).click();
 
     const validity = await form.evaluate((f) => {
       const el = f as HTMLFormElement;
@@ -101,7 +101,7 @@ test.describe("teaser form", () => {
       .locator('[name="one_liner"]')
       .fill("E2E validation probe — not a lead");
 
-    await form.getByRole("button", { name: /submit/i }).click();
+    await form.getByRole("button", { name: /send/i }).click();
 
     // The missing email keeps the form invalid; nothing was sent.
     const isValid = () =>

@@ -9,7 +9,6 @@ export type PortfolioEntry = {
   name: string;
   url: string;
   blurb: string;
-  stack: string;
   image?: ImageMetadata; // imported from src/assets/work; the build converts and resizes it
   imageAlt?: string;
   lead?: boolean; // if true, render as large lead card
@@ -20,18 +19,16 @@ export const portfolio: PortfolioEntry[] = [
     name: "Green Collar Landscaping",
     url: "https://gcl-wa.com",
     blurb:
-      "Lead-gen site for a Washington-state landscaping business. Built for an owner who needed the phone to ring, not a CMS to maintain. Photo-forward, mobile-first, contact form wired to email.",
-    stack: "React + Vite + Tailwind. Cloudflare Pages.",
+      "A landscaping and hardscaping company in Washington state. The site lists each service, shows job photos and takes quote requests.",
     image: gcl,
     imageAlt:
-      "Green Collar Landscaping homepage — 'Hardscaping Solutions Engineered for the Pacific Northwest' hero.",
+      "Green Collar Landscaping services: paving, fencing, retaining walls and turf, each with a Get Estimate link.",
   },
   {
     name: "Bayou Charity Platform",
     url: "https://bayoucharity.org",
     blurb:
-      "Nonprofit donation + community platform built in partnership with the founder. Replaces three separate tools the org was paying for — donations, member directory, event signup — in one stack the team actually owns.",
-    stack: "Next.js 16 web + Expo mobile, Supabase backend. Cloudflare Pages.",
+      "Donations, a member directory and event signup in one place, replacing three tools the nonprofit was paying for.",
     image: bayou,
     imageAlt:
       "Bayou Charity homepage — coastal hero with 'Bayou Family Fishing' title over open water.",
@@ -41,9 +38,7 @@ export const portfolio: PortfolioEntry[] = [
     name: "Operation Healing Waters",
     url: "https://operationhealingwaters.org",
     blurb:
-      "Marketing site for a veteran-led nonprofit running free guided fishing outings for vets and underprivileged youth. Twelve-component single-page design with a wave-divider visual system, wired to Zeffy for donations and EmailJS for contact.",
-    stack:
-      "Next.js 16 static export, Tailwind, Framer Motion. Cloudflare Pages.",
+      "A one-page site for a veteran-led nonprofit that runs free guided fishing trips. It takes donations online.",
     image: ohw,
     imageAlt:
       "Operation Healing Waters homepage — 'Healing Happens on the Water' over a fishing scene.",
@@ -52,9 +47,7 @@ export const portfolio: PortfolioEntry[] = [
     name: "Immortal Vibes",
     url: "https://www.theimmortalvibes.com",
     blurb:
-      "Headless e-commerce stack the owner controls end-to-end. Stripe Payment Element checkout (no redirect), Cloudflare Worker as edge shield, Go API on Fly.io behind a proxy-secret header — direct hits to the API return 403.",
-    stack:
-      "SvelteKit + Cloudflare Pages, Go (chi) on Fly.io, Postgres + R2 + KV, Stripe.",
+      "An online store where customers check out without leaving the site.",
     image: ivHome,
     imageAlt:
       "Immortal Vibes homepage — 'Rise Beyond the Mortal Plane' title over a galaxy/nebula hero.",
@@ -63,8 +56,7 @@ export const portfolio: PortfolioEntry[] = [
     name: "Metron Matrix Solutions",
     url: "https://metronmatrix.com",
     blurb:
-      "Capability statement site for an SDVOSB-certified GovCon firm. Astro static for sub-second load, built to look credible at first glance — what contracting officers actually evaluate.",
-    stack: "Astro, Cloudflare Pages.",
+      "A site for a government contractor that shows buyers what the company does.",
     image: metron,
     imageAlt:
       "Metron Matrix homepage — dark blue 'Mission-Critical Solutions for Defense and Government' hero.",

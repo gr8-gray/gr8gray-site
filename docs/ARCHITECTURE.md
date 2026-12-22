@@ -20,16 +20,17 @@ src/components/
                           `docstrip` is absent from the built HTML). Kept intentionally;
                           wire it into index.astro if the strip should come back.
   Hero.astro              <section id="hero">, h1 "Websites for contractors…", one statue as an accent
-  Offer.astro             <section id="offer"> — the one offer; amounts come from OFFER in site.ts
+  Offer.astro             <section id="offer"> — the one offer; amounts come from OFFER in site.ts.
+                          Set EXAMPLE_SITE_URL there to show its "See an example" button
   Work.astro              <section id="work"> "Recent builds." — renders src/data/portfolio.ts
-  About.astro             <section id="how"> "Process — five steps, no surprises."
+  About.astro             <section id="how"> "Five steps, no surprises."
   Contact.astro           <section id="contact"> — the teaser form + submit JS. THE money component.
   Footer.astro            Footer
 src/data/
   portfolio.ts            Portfolio entries (typed). Add/edit work items HERE, not in Work.astro.
-  about.ts                Bio data consumed by About.astro
+  about.ts                Bio text and trust lines; clientQuote is null until a real client gives one
   site.ts                 Shared literals used by 2+ components: SECTION_IDS (anchor
-                          contract), OFFER, SITE_DOMAIN, LOCATION, REVISION. Edit here, not inline.
+                          contract), OFFER, EXAMPLE_SITE_URL, SITE_DOMAIN, LOCATION, REVISION. Edit here, not inline.
 src/styles/global.css     All styling. Fonts: Cormorant Garamond / IBM Plex Mono / IBM Plex Sans.
 src/assets/               Work screenshots and the hero statue as PNG sources; the build
                           publishes resized WebP copies, never the PNGs

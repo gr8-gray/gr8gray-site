@@ -10,19 +10,13 @@ import { SECTION_IDS } from "../data/site";
 const pad = (n: number) => n.toString().padStart(2, "0");
 const domain = (url: string) =>
   url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-const stackTag = (stack: string) => stack.replace(/\.$/, "").toUpperCase();
 const total = portfolio.length;
 ---
 
 <section id={SECTION_IDS.work} class="long">
   <div class="wrap">
-    <div class="sechead">
-      <div>
-        <div class="eyebrow">02<span class="sep">·</span>WORK</div>
-        <h2>Recent builds.</h2>
-      </div>
-      <div class="counter">{pad(total)} PROJECTS</div>
-    </div>
+    <div class="eyebrow">02<span class="sep">·</span>Work</div>
+    <h2>Recent builds.</h2>
 
     <div class="stage-wrap">
       <div class="stage" id="workStage">
@@ -43,12 +37,11 @@ const total = portfolio.length;
               class={`stage-slide${i === 0 ? " is-active" : ""}`}
               data-index={i}
               data-name={p.name}
-              data-stack={stackTag(p.stack)}
               data-blurb={p.blurb}
               data-url={p.url}
               data-domain={domain(p.url)}
             >
-              <div class="stage-img" data-tag={`IMG · ${domain(p.url)}`}>
+              <div class="stage-img">
                 {p.image && (
                   <Image
                     src={p.image}
@@ -68,9 +61,8 @@ const total = portfolio.length;
       </div>
 
       <div class="stage-info">
-        <div class="stage-eyebrow" id="workEyebrow">{`01 / ${pad(total)} · LIVE`}</div>
+        <div class="stage-eyebrow" id="workEyebrow">{`01 / ${pad(total)}`}</div>
         <h3 class="stage-name" id="workName">{portfolio[0].name}</h3>
-        <div class="stage-stack" id="workStack">{stackTag(portfolio[0].stack)}</div>
         <p class="stage-blurb" id="workBlurb">{portfolio[0].blurb}</p>
         <a class="stage-visit" id="workVisit" href={portfolio[0].url} target="_blank" rel="noopener noreferrer">
           <span id="workVisitText">{`Visit ${domain(portfolio[0].url)}`}</span> <span class="arrow">&rarr;</span>
@@ -100,12 +92,11 @@ const total = portfolio.length;
     const next = document.getElementById("workNext") as HTMLButtonElement | null;
     const dotsWrap = document.getElementById("workDots");
     const nameEl = document.getElementById("workName");
-    const stackEl = document.getElementById("workStack");
     const blurbEl = document.getElementById("workBlurb");
     const visitEl = document.getElementById("workVisit") as HTMLAnchorElement | null;
     const visitTextEl = document.getElementById("workVisitText");
     const eyebrowEl = document.getElementById("workEyebrow");
-    if (!stage || !frame || !prev || !next || !dotsWrap || !nameEl || !stackEl || !blurbEl || !visitEl || !visitTextEl || !eyebrowEl) return;
+    if (!stage || !frame || !prev || !next || !dotsWrap || !nameEl || !blurbEl || !visitEl || !visitTextEl || !eyebrowEl) return;
 
     const slides = Array.from(frame.querySelectorAll<HTMLElement>(".stage-slide"));
     const dots = Array.from(dotsWrap.querySelectorAll<HTMLButtonElement>(".stage-dot"));
@@ -131,17 +122,15 @@ const total = portfolio.length;
 
       const s = slides[idx];
       const name = s.dataset.name || "";
-      const stack = s.dataset.stack || "";
       const blurb = s.dataset.blurb || "";
       const url = s.dataset.url || "#";
       const dom = s.dataset.domain || "";
 
       nameEl.textContent = name;
-      stackEl.textContent = stack;
       blurbEl.textContent = blurb;
       visitEl.href = url;
       visitTextEl.textContent = `Visit ${dom}`;
-      eyebrowEl.textContent = `${pad(idx + 1)} / ${pad(total)} · LIVE`;
+      eyebrowEl.textContent = `${pad(idx + 1)} / ${pad(total)}`;
     };
 
     const go = (delta: number) => {
@@ -161,6 +150,19 @@ const total = portfolio.length;
         render(activeIndex, dir);
       });
     });
+
+    // Swipe on touch screens; mostly-vertical moves stay a page scroll.
+    let startX = 0;
+    let startY = 0;
+    frame.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    frame.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     // Keyboard nav when stage focused
     stage.addEventListener("keydown", (e) => {

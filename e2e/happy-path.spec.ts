@@ -44,7 +44,7 @@ for (const withDetails of [false, true]) {
     const answered = page.waitForResponse(
       (r) => r.url().endsWith(TEASER_PATH) && r.request().method() === "POST",
     );
-    await form.getByRole("button", { name: /submit/i }).click();
+    await form.getByRole("button", { name: /send/i }).click();
     const response = await answered;
     expect(response.status()).toBe(200);
     expect((await response.json()).dryRun).toBe(true);

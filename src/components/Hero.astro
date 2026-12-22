@@ -2,25 +2,21 @@
 import { Image } from "astro:assets";
 import hephaestus from "../assets/pantheon/hephaestus.png";
 import { OFFER, SECTION_IDS } from "../data/site";
-
-const bookingMonth = new Date()
-  .toLocaleString("en-US", { month: "long" })
-  .toUpperCase();
 ---
 
 <section id={SECTION_IDS.hero} class="long">
   <div class="wrap">
     <div class="hero-top">
       <div>
-        <div class="avail"><span class="led" aria-hidden="true"></span> AVAILABLE · BOOKING {bookingMonth}</div>
+        <div class="avail"><span class="led" aria-hidden="true"></span> Taking new projects</div>
         <h1>Websites for contractors who are too busy to build one.</h1>
         <p class="sub">
-          I build and run websites for contractors who quote jobs: remodelers, painters,
-          fence and deck builders, landscapers. New Orleans first.
+          I build your site, host it and keep it up to date. For remodelers, painters,
+          landscapers, and fence and deck builders. New Orleans first.
         </p>
         <div class="cta">
-          <a class="btn" href={`#${SECTION_IDS.contact}`}>Start a project <span class="arr">→</span></a>
-          <a class="btn ghost" href={`#${SECTION_IDS.offer}`}>What you get <span class="arr">→</span></a>
+          <a class="btn" href={`#${SECTION_IDS.contact}`}>Get started <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href={`#${SECTION_IDS.offer}`}>What you get</a>
         </div>
       </div>
       <Image
@@ -38,8 +34,8 @@ const bookingMonth = new Date()
     </div>
     <div class="strap">
       <div><div class="k">To start</div><div class="v">{OFFER.down} down</div></div>
-      <div><div class="k">Monthly</div><div class="v">{OFFER.monthly} a month, {OFFER.months} months</div></div>
-      <div><div class="k">Included</div><div class="v">Build, hosting, updates</div></div>
+      <div><div class="k">Then</div><div class="v">{OFFER.monthly} a month for {OFFER.months} months</div></div>
+      <div><div class="k">Included</div><div class="v">Site, hosting, small changes</div></div>
       <div><div class="k">After {OFFER.months} payments</div><div class="v">You own the site</div></div>
     </div>
   </div>

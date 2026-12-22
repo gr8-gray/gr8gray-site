@@ -32,59 +32,58 @@ const [DL_HARD, DL_SOFT, DL_FLEX] = DEADLINE_VALUES;
 
 <section id={SECTION_IDS.contact} class="long">
   <div class="wrap">
-    <div class="eyebrow">04<span class="sep">·</span>CONTACT</div>
-    <h2>Start a project.</h2>
-    <p class="contact-direct">Prefer email? <a class="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+    <div class="eyebrow">04<span class="sep">·</span>Get started</div>
+    <h2>Tell me what you need.</h2>
+    <p class="contact-direct">I reply within 24 hours. Prefer email? <a class="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
 
     <form id="teaser-form" class="form" action={formEndpoint} method="POST">
       <div class="field">
-        <label for="name">NAME</label>
+        <label for="name">Name</label>
         <input id="name" name="name" type="text" autocomplete="name" required maxlength={TEASER_FIELD_MAX.name} />
       </div>
       <div class="field">
-        <label for="email">EMAIL</label>
+        <label for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" required maxlength={TEASER_FIELD_MAX.email} pattern={EMAIL_PATTERN} title="An email address, like name@example.com" />
       </div>
       <div class="field full">
-        <label for="one_liner">WHAT DO YOU NEED?</label>
-        <textarea id="one_liner" name="one_liner" required maxlength={TEASER_FIELD_MAX.one_liner}></textarea>
+        <label for="one_liner">What do you need?</label>
+        <textarea id="one_liner" name="one_liner" required maxlength={TEASER_FIELD_MAX.one_liner} placeholder="Your trade, the area you cover, and your current site if you have one."></textarea>
       </div>
 
       <details class="full more">
         <summary>Add details (optional)</summary>
         <div class="form">
           <div class="field full">
-            <label for="success_metric">SUCCESS METRIC IN 90 DAYS</label>
-            <textarea id="success_metric" name="success_metric" maxlength={TEASER_FIELD_MAX.success_metric} placeholder="What does the site need to have done by then."></textarea>
+            <label for="success_metric">What should the site do for you?</label>
+            <textarea id="success_metric" name="success_metric" maxlength={TEASER_FIELD_MAX.success_metric} placeholder="For example: more calls for bigger jobs."></textarea>
           </div>
 
           <div class="field full">
-            <label for="deadline">TIMELINE</label>
+            <label for="deadline">When do you need it?</label>
             <select id="deadline" name="deadline">
               <option value="">Choose one</option>
-              <option value={DL_HARD}>Hard date</option>
-              <option value={DL_SOFT}>Soft target</option>
-              <option value={DL_FLEX}>Flexible</option>
+              <option value={DL_HARD}>By a fixed date</option>
+              <option value={DL_SOFT}>Soon, but flexible</option>
+              <option value={DL_FLEX}>No rush</option>
             </select>
           </div>
 
           <div class="field full">
-            <label for="examples">EXAMPLES — SITES YOU LIKE</label>
-            <textarea id="examples" name="examples" maxlength={TEASER_FIELD_MAX.examples} placeholder="Links or names. Anything that shows the tone."></textarea>
+            <label for="examples">Sites you like</label>
+            <textarea id="examples" name="examples" maxlength={TEASER_FIELD_MAX.examples} placeholder="Links or names."></textarea>
           </div>
         </div>
       </details>
 
-      <div class="full">
-        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark"></div>
+      <div class="full turnstile">
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-appearance="interaction-only"></div>
       </div>
 
       <div class="submit-row">
-        <span class="reply">Available · Reply within 24 hours.</span>
-        <button class="btn" type="submit">SUBMIT <span class="arr">→</span></button>
+        <button class="btn" type="submit">Send <span class="arr" aria-hidden="true">→</span></button>
       </div>
 
-      <p id="form-status" class="form-status"></p>
+      <p id="form-status" class="form-status" role="status"></p>
     </form>
   </div>
 </section>
@@ -115,12 +114,12 @@ const [DL_HARD, DL_SOFT, DL_FLEX] = DEADLINE_VALUES;
           form.reset();
         } else {
           const body = await r.text();
-          status.textContent = `ERROR ${r.status} · EMAIL ${contactEmail}`;
+          status.textContent = `NOT SENT · PLEASE EMAIL ${contactEmail}`;
           status.className = "form-status err";
           console.error(body);
         }
       } catch (err) {
-        status.textContent = `NETWORK ERROR · EMAIL ${contactEmail}`;
+        status.textContent = `NOT SENT · CHECK YOUR CONNECTION OR EMAIL ${contactEmail}`;
         status.className = "form-status err";
         console.error(err);
       }

@@ -25,15 +25,21 @@ export const SECTION_IDS = {
   contact: "contact",
 } as const;
 
-/** The contractor offer: the only prices on the page. */
+/** The contractor offer: the only prices on the page. `after` is the optional
+ * monthly fee once the client owns the site. */
 export const OFFER = {
   down: "$0",
   monthly: "$150",
   months: 12,
+  after: "$50",
 } as const;
 
+/** Address of the sample contractor site. While this is empty, the offer
+ * section shows no "See an example" button. */
+export const EXAMPLE_SITE_URL: string = "";
+
 /** Business location — shown in the nav doc-strip and the footer. */
-export const LOCATION = "CHALMETTE, LA";
+export const LOCATION = "Chalmette, LA";
 
 /** Design revision tag — shown in the nav doc-strip and the footer endmark. */
 export const REVISION = "LONGSCROLL-PANTHEON-V1";

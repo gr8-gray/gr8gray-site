@@ -1,36 +1,57 @@
 ---
-// The one offer. Amounts and term come from OFFER in src/data/site.ts.
-import { OFFER, SECTION_IDS } from "../data/site";
+// The one offer and its terms. Amounts and term come from OFFER in
+// src/data/site.ts. The example link appears once EXAMPLE_SITE_URL is set there.
+import { EXAMPLE_SITE_URL, OFFER, SECTION_IDS } from "../data/site";
 
 const included = [
-  "Design and build of your site, made for phones first",
-  "Pages for your services, your job photos and the areas you cover",
+  "A site made for phones, with your services, job photos and the areas you cover",
   "A quote request form that goes to your email",
   "Hosting",
-  "Updates when your details, services or photos change",
+  "Up to two small changes a month, like new photos or new hours",
+];
+
+const terms = [
+  {
+    term: `After ${OFFER.months} payments`,
+    text: `You own the site. Keep hosting and small updates for ${OFFER.after} a month if you want them, or take the site elsewhere.`,
+  },
+  {
+    term: "If you leave early",
+    text: "Give 30 days' notice. The site comes down, unless you pay the remaining months and keep it.",
+  },
+  {
+    term: "Your domain",
+    text: "You buy it, and it stays in your name.",
+  },
+  {
+    term: "Bigger changes",
+    text: "Quoted separately.",
+  },
 ];
 ---
 
 <section id={SECTION_IDS.offer} class="long">
   <div class="wrap">
-    <div class="eyebrow">01<span class="sep">·</span>THE OFFER</div>
+    <div class="eyebrow">01<span class="sep">·</span>The offer</div>
     <h2>{OFFER.down} down. {OFFER.monthly} a month for {OFFER.months} months.</h2>
 
     <div class="offer">
       <div>
-        <h3>What the {OFFER.monthly} a month includes</h3>
+        <h3>What you get</h3>
         <ul class="offer-list">
           {included.map((item) => <li>{item}</li>)}
         </ul>
       </div>
       <div>
-        <h3>After {OFFER.months} payments, you own the site</h3>
-        <p>The term is {OFFER.months} months. Once it is paid, the site is yours, and you pick what happens next:</p>
-        <ul class="offer-list">
-          <li><strong>Stay.</strong> I keep hosting and updating it for a smaller monthly fee. This is optional.</li>
-          <li><strong>Go.</strong> Take the site and host it somewhere else.</li>
-        </ul>
+        <h3>The terms</h3>
+        <dl class="offer-list">
+          {terms.map((t) => <div><dt>{t.term}</dt><dd>{t.text}</dd></div>)}
+        </dl>
       </div>
+    <div class="cta">
+      <a class="btn" href={`#${SECTION_IDS.contact}`}>Get started <span class="arr" aria-hidden="true">→</span></a>
+      {EXAMPLE_SITE_URL && <a class="btn ghost" href={EXAMPLE_SITE_URL}>See an example</a>}
+    </div>
     </div>
   </div>
 </section>
