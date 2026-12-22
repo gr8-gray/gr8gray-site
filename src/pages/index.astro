@@ -4,14 +4,12 @@ import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
 import Hero from "../components/Hero.astro";
-import PantheonBackground from "../components/PantheonBackground.astro";
-import ProductEngineering from "../components/ProductEngineering.astro";
+import Offer from "../components/Offer.astro";
 import Work from "../components/Work.astro";
-import { SITE_DOMAIN } from "../data/site";
+import { OFFER, SITE_DOMAIN } from "../data/site";
 
-const title = `Eric Gray · ${SITE_DOMAIN} · Senior dev, two-week delivery, fixed price`;
-const description =
-  "Senior dev. Two-week typical delivery. Fixed price. One active project at a time, scoped against a written SOW.";
+const title = `Websites for contractors · Eric Gray · ${SITE_DOMAIN}`;
+const description = `Websites for contractors who quote jobs, New Orleans first. ${OFFER.down} down, ${OFFER.monthly} a month for ${OFFER.months} months. After ${OFFER.months} payments, you own the site.`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Link previews need an absolute image URL. The file is 1200x630.
 const previewImage = new URL("/og.png", Astro.site);
@@ -46,11 +44,10 @@ const previewImage = new URL("/og.png", Astro.site);
     />
   </head>
   <body>
-    <PantheonBackground />
     <main>
       <Hero />
+      <Offer />
       <Work />
-      <ProductEngineering />
       <About />
       <Contact />
     </main>

@@ -17,6 +17,16 @@ export type PortfolioEntry = {
 
 export const portfolio: PortfolioEntry[] = [
   {
+    name: "Green Collar Landscaping",
+    url: "https://gcl-wa.com",
+    blurb:
+      "Lead-gen site for a Washington-state landscaping business. Built for an owner who needed the phone to ring, not a CMS to maintain. Photo-forward, mobile-first, contact form wired to email.",
+    stack: "React + Vite + Tailwind. Cloudflare Pages.",
+    image: gcl,
+    imageAlt:
+      "Green Collar Landscaping homepage — 'Hardscaping Solutions Engineered for the Pacific Northwest' hero.",
+  },
+  {
     name: "Bayou Charity Platform",
     url: "https://bayoucharity.org",
     blurb:
@@ -48,16 +58,6 @@ export const portfolio: PortfolioEntry[] = [
     image: ivHome,
     imageAlt:
       "Immortal Vibes homepage — 'Rise Beyond the Mortal Plane' title over a galaxy/nebula hero.",
-  },
-  {
-    name: "Green Collar Landscaping",
-    url: "https://gcl-wa.com",
-    blurb:
-      "Lead-gen site for a Washington-state landscaping business. Built for an owner who needed the phone to ring, not a CMS to maintain. Photo-forward, mobile-first, contact form wired to email.",
-    stack: "React + Vite + Tailwind. Cloudflare Pages.",
-    image: gcl,
-    imageAlt:
-      "Green Collar Landscaping homepage — 'Hardscaping Solutions Engineered for the Pacific Northwest' hero.",
   },
   {
     name: "Metron Matrix Solutions",

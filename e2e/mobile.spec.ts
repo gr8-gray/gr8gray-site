@@ -16,15 +16,13 @@ test("the page does not scroll sideways", async ({ page }) => {
   expect(content).toBeLessThanOrEqual(screen);
 });
 
-test("background figures are centered", async ({ page }) => {
-  // Desktop pins each figure to one side with a more specific selector; the
-  // phone rule needs its !important declarations to win (src/styles/global.css).
-  const offsets = await page.locator(".bust-bg .bust-fig").evaluateAll((els) =>
-    els.map((el) => {
-      const box = el.getBoundingClientRect();
-      return Math.abs(box.left + box.width / 2 - window.innerWidth / 2);
-    }),
-  );
-  expect(offsets.length).toBeGreaterThan(0);
-  for (const offset of offsets) expect(offset).toBeLessThan(2);
+test("the statue stays behind the headline and out of the way", async ({
+  page,
+}) => {
+  const statue = page.locator(".hero-statue");
+  await expect(statue).toHaveCSS("position", "absolute");
+  await expect(statue).toHaveCSS("pointer-events", "none");
+  // Faint enough that the text over it stays readable.
+  const opacity = await statue.evaluate((el) => getComputedStyle(el).opacity);
+  expect(Number(opacity)).toBeLessThanOrEqual(0.2);
 });

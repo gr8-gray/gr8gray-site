@@ -9,7 +9,6 @@ import { expect, test } from "@playwright/test";
 // form matches it — if either side drifts, submissions 400 in production.
 import { CONTACT_EMAIL } from "../src/data/site";
 import {
-  BUDGET_VALUES,
   DEADLINE_VALUES,
   EMAIL_PATTERN,
   TEASER_FIELD_MAX,
@@ -58,12 +57,6 @@ test.describe("teaser form", () => {
     );
 
     // Enum options must match the worker's allowlists exactly.
-    const budgetValues = await form
-      .locator('select[name="budget"] option')
-      .evaluateAll((os) =>
-        os.map((o) => (o as HTMLOptionElement).value).filter(Boolean),
-      );
-    expect(budgetValues.sort()).toEqual([...BUDGET_VALUES].sort());
     const deadlineValues = await form
       .locator('select[name="deadline"] option')
       .evaluateAll((os) =>

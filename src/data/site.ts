@@ -19,10 +19,17 @@ export const CONTACT_EMAIL = "eric@gr8gray.dev";
  * anchor, so a rename here without updating BOTH ends fails the suite. */
 export const SECTION_IDS = {
   hero: "hero",
+  offer: "offer",
   work: "work",
-  pantheon: "pantheon",
   how: "how",
   contact: "contact",
+} as const;
+
+/** The contractor offer: the only prices on the page. */
+export const OFFER = {
+  down: "$0",
+  monthly: "$150",
+  months: 12,
 } as const;
 
 /** Business location — shown in the nav doc-strip and the footer. */

@@ -32,11 +32,11 @@ export const TEASER_PATH = "/teaser";
  * of `name` + `email`; this site no longer sends it.) */
 export const TEASER_REQUIRED_FIELDS = ["name", "email", "one_liner"] as const;
 
-/** Fields a visitor may leave blank. The Worker checks them when filled in. */
+/** Fields a visitor may leave blank. The Worker checks them when filled in.
+ * (It also accepts an optional `budget`; this site no longer asks for one.) */
 export const TEASER_OPTIONAL_FIELDS = [
   "success_metric",
   "deadline",
-  "budget",
   "examples",
 ] as const;
 
@@ -57,21 +57,8 @@ export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
 /** `deadline` enum — Worker rejects anything else. Order = rendered order. */
 export const DEADLINE_VALUES = ["hard", "soft", "flexible"] as const;
 
-/** `budget` enum — Worker rejects anything else. Order = rendered order.
- * Trap: value names are historical ("lt2k") while the on-screen labels say
- * $2.5K — the VALUES are the wire contract, the labels are free copy. */
-export const BUDGET_VALUES = [
-  "lt2k",
-  "2to5k",
-  "5to10k",
-  "10to25k",
-  "gt25k",
-  "unsure",
-] as const;
-
 /** Hidden field the Turnstile widget injects into FormData; the Worker
  * verifies it before validation, KV, or email. */
 export const TURNSTILE_TOKEN_FIELD = "cf-turnstile-response";
 
 export type DeadlineValue = (typeof DEADLINE_VALUES)[number];
-export type BudgetValue = (typeof BUDGET_VALUES)[number];

@@ -262,6 +262,45 @@ h2 {
   border-left-color: var(--rule-2);
 }
 
+/* hero statue: beside the text on wide screens, behind it on narrow ones */
+.hero-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: center;
+}
+.hero-top > div {
+  position: relative;
+  z-index: 1;
+}
+.hero-top h1 {
+  text-wrap: balance;
+}
+.hero-statue {
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  opacity: 0.5;
+  filter: grayscale(1) contrast(1.08) brightness(0.92);
+  user-select: none;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .hero-top {
+    display: block;
+  }
+  .hero-statue {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 280px;
+    height: 100%;
+    opacity: 0.14;
+  }
+}
+
 /* hero strap */
 .strap {
   margin-top: 42px;
@@ -592,270 +631,43 @@ h2 {
   }
 }
 
-/* PRODUCT ENGINEERING — pantheon stretch */
-.pantheon-intro {
-  margin-bottom: 32px;
+/* OFFER */
+.offer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 48px;
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
 }
-.pantheon-intro .meta {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.offer > div {
+  padding-top: 28px;
+}
+.offer h3 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+.offer p {
   color: var(--paper-dim);
-  margin-top: 12px;
+  margin: 0 0 14px;
 }
-
-.figure-block {
-  padding: 96px 0;
-  border-top: 1px solid var(--rule);
-  position: relative;
-  max-width: 760px;
-}
-.figure-block:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.fig-meta-row {
-  display: flex;
-  gap: 18px;
-  align-items: baseline;
-  flex-wrap: wrap;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper-mute);
-  margin-bottom: 20px;
-}
-.fig-meta-row .dot {
-  color: var(--rule-2);
-}
-
-.fig-quote {
-  font-family: "Cormorant Garamond", serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: 19px;
-  color: var(--paper-mute);
-  line-height: 1.45;
-  max-width: 50ch;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-  margin-bottom: 22px;
-}
-
-.fig-head {
-  font-family: "IBM Plex Sans", sans-serif;
-  font-weight: 600;
-  font-size: clamp(22px, 2.6vw, 30px);
-  color: var(--paper);
-  margin-bottom: 22px;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-.fig-list {
+.offer-list {
   list-style: none;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 60ch;
 }
-.fig-list li {
-  font-size: 15.5px;
+.offer-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
   color: var(--paper-dim);
-  padding-left: 22px;
-  position: relative;
-  line-height: 1.5;
 }
-.fig-list li::before {
-  content: "·";
-  position: absolute;
-  left: 6px;
-  top: -4px;
-  color: var(--blue);
-  font-weight: 700;
-  font-size: 22px;
-}
-
-@media (max-width: 1023px) {
-  .figure-block {
-    padding: 56px 0;
-  }
-  .fig-quote {
-    font-size: 18px;
-  }
-}
-
-/* PANTHEON BACKGROUND LAYER */
-.bust-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  will-change: transform;
-}
-nav,
-main,
-footer {
-  position: relative;
-  z-index: 1;
-}
-.bust-bg .bust-fig {
-  position: absolute;
-  top: 50%;
-  width: clamp(280px, 38vw, 560px);
-  height: 60vh;
-  transform: translateY(-50%);
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-.bust-bg .bust-fig[data-figure="pythagoras"] {
-  right: 6vw;
-}
-.bust-bg .bust-fig[data-figure="athena"] {
-  left: 6vw;
-}
-.bust-bg .bust-fig[data-figure="plato"] {
-  right: 6vw;
-}
-.bust-bg .bust-fig[data-figure="hephaestus"] {
-  left: 6vw;
-}
-
-.bust-bg.show-pythagoras .bust-fig[data-figure="pythagoras"] {
-  opacity: 0.34;
-}
-.bust-bg.show-athena .bust-fig[data-figure="athena"] {
-  opacity: 0.34;
-}
-.bust-bg.show-plato .bust-fig[data-figure="plato"] {
-  opacity: 0.34;
-}
-.bust-bg.show-hephaestus .bust-fig[data-figure="hephaestus"] {
-  opacity: 0.34;
-}
-
-.bust-fig .bust-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  filter: grayscale(1) contrast(1.08) brightness(0.92);
-  user-select: none;
-}
-
-.bust-fig .bust-name {
-  position: absolute;
-  top: 50%;
-  font-family: "IBM Plex Mono", monospace;
-  font-weight: 600;
-  font-size: clamp(64px, 11vw, 160px);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+.offer-list strong {
   color: var(--paper);
-  opacity: 0;
-  line-height: 1;
-  white-space: nowrap;
-  transition: opacity 600ms ease;
-  pointer-events: none;
-  text-shadow: 0 0 60px rgba(11, 25, 41, 0.4);
+  font-weight: 600;
 }
-/* anchor names so they extend toward viewport interior, not off-screen */
-.bust-bg .bust-fig[data-figure="pythagoras"] .bust-name,
-.bust-bg .bust-fig[data-figure="plato"] .bust-name {
-  right: 100%;
-  left: auto;
-  transform: translateY(-50%) translateX(40%);
-  text-align: right;
-}
-.bust-bg .bust-fig[data-figure="athena"] .bust-name,
-.bust-bg .bust-fig[data-figure="hephaestus"] .bust-name {
-  left: 100%;
-  right: auto;
-  transform: translateY(-50%) translateX(-40%);
-  text-align: left;
-}
-.bust-bg.show-pythagoras .bust-fig[data-figure="pythagoras"] .bust-name,
-.bust-bg.show-athena .bust-fig[data-figure="athena"] .bust-name,
-.bust-bg.show-plato .bust-fig[data-figure="plato"] .bust-name,
-.bust-bg.show-hephaestus .bust-fig[data-figure="hephaestus"] .bust-name {
-  opacity: 0.11;
-}
-
-.bust-fig .silhouette {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    var(--paper-dim) 0%,
-    var(--paper-mute) 45%,
-    var(--slate-2) 100%
-  );
-  filter: contrast(0.92) saturate(0.55);
-}
-.bust-fig .shoulders {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 0;
-  width: 78%;
-  height: 55%;
-  background: linear-gradient(180deg, #cfd7e3, #7b8699 70%, var(--slate-2));
-  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-  box-shadow:
-    inset 0 -12px 24px rgba(11, 25, 41, 0.55),
-    inset 0 8px 18px rgba(255, 255, 255, 0.05);
-  opacity: 0.85;
-}
-.bust-fig .head {
-  position: absolute;
-  left: 50%;
-  top: 6%;
-  transform: translateX(-50%);
-  width: 42%;
-  height: 36%;
-  border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
-  background: linear-gradient(180deg, #e6ecf3 0%, #aeb9c9 60%, #7b8699 100%);
-  box-shadow:
-    inset -10px -6px 18px rgba(11, 25, 41, 0.4),
-    inset 6px 4px 10px rgba(255, 255, 255, 0.22);
-}
-.bust-fig .niche {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 80%;
-  height: 88%;
-  background: radial-gradient(
-    ellipse at 50% 30%,
-    rgba(34, 48, 74, 0.55),
-    rgba(11, 25, 41, 0.15) 70%,
-    transparent 78%
-  );
-  border-radius: 50% 50% 4% 4% / 35% 35% 4% 4%;
-}
-
 @media (max-width: 720px) {
-  .bust-bg .bust-fig {
-    left: 50% !important;
-    right: auto !important;
-    transform: translate(-50%, -50%);
-    width: 80vw;
-    height: 40vh;
-  }
-  .bust-bg.show-pythagoras .bust-fig[data-figure="pythagoras"],
-  .bust-bg.show-athena .bust-fig[data-figure="athena"],
-  .bust-bg.show-plato .bust-fig[data-figure="plato"],
-  .bust-bg.show-hephaestus .bust-fig[data-figure="hephaestus"] {
-    opacity: 0.2;
-  }
-  .bust-fig .bust-name {
-    font-size: clamp(56px, 22vw, 96px);
+  .offer {
+    grid-template-columns: 1fr;
   }
 }
 

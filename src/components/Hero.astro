@@ -1,5 +1,7 @@
 ---
-import { SECTION_IDS } from "../data/site";
+import { Image } from "astro:assets";
+import hephaestus from "../assets/pantheon/hephaestus.png";
+import { OFFER, SECTION_IDS } from "../data/site";
 
 const bookingMonth = new Date()
   .toLocaleString("en-US", { month: "long" })
@@ -8,21 +10,37 @@ const bookingMonth = new Date()
 
 <section id={SECTION_IDS.hero} class="long">
   <div class="wrap">
-    <div class="avail"><span class="led" aria-hidden="true"></span> AVAILABLE · BOOKING {bookingMonth}</div>
-    <h1>Ship your site in two weeks.</h1>
-    <p class="sub">
-      One active project at a time, scoped against a written SOW and priced by outcome.
-      Right now: a nonprofit donation platform replacing three tools the org was paying separately for.
-    </p>
-    <div class="cta">
-      <a class="btn" href={`#${SECTION_IDS.contact}`}>Start a project <span class="arr">→</span></a>
-      <a class="btn ghost" href={`#${SECTION_IDS.work}`}>See work <span class="arr">→</span></a>
+    <div class="hero-top">
+      <div>
+        <div class="avail"><span class="led" aria-hidden="true"></span> AVAILABLE · BOOKING {bookingMonth}</div>
+        <h1>Websites for contractors who are too busy to build one.</h1>
+        <p class="sub">
+          I build and run websites for contractors who quote jobs: remodelers, painters,
+          fence and deck builders, landscapers. New Orleans first.
+        </p>
+        <div class="cta">
+          <a class="btn" href={`#${SECTION_IDS.contact}`}>Start a project <span class="arr">→</span></a>
+          <a class="btn ghost" href={`#${SECTION_IDS.offer}`}>What you get <span class="arr">→</span></a>
+        </div>
+      </div>
+      <Image
+        class="hero-statue"
+        src={hephaestus}
+        alt=""
+        widths={[360, 560, 840]}
+        sizes="(max-width: 900px) 280px, 420px"
+        format="webp"
+        quality={85}
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      />
     </div>
     <div class="strap">
-      <div><div class="k">Delivery</div><div class="v">2 weeks</div></div>
-      <div><div class="k">Pricing</div><div class="v">from $2,500</div></div>
-      <div><div class="k">Stack</div><div class="v">Astro · Next · Shopify</div></div>
-      <div><div class="k">Posture</div><div class="v">One active project</div></div>
+      <div><div class="k">To start</div><div class="v">{OFFER.down} down</div></div>
+      <div><div class="k">Monthly</div><div class="v">{OFFER.monthly} a month, {OFFER.months} months</div></div>
+      <div><div class="k">Included</div><div class="v">Build, hosting, updates</div></div>
+      <div><div class="k">After {OFFER.months} payments</div><div class="v">You own the site</div></div>
     </div>
   </div>
 </section>

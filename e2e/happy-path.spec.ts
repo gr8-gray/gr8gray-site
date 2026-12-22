@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import {
-  BUDGET_VALUES,
   DEADLINE_VALUES,
   DEFAULT_FORMS_ORIGIN,
   TEASER_PATH,
@@ -34,7 +33,6 @@ for (const withDetails of [false, true]) {
         .locator('[name="success_metric"]')
         .fill("the form says RECEIVED");
       await form.locator('[name="deadline"]').selectOption(DEADLINE_VALUES[0]);
-      await form.locator('[name="budget"]').selectOption(BUDGET_VALUES[0]);
       await form.locator('[name="examples"]').fill("n/a");
     }
     // Turnstile's test widget passes by itself and fills this hidden field.

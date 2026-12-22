@@ -2,20 +2,19 @@ import { expect, test } from "@playwright/test";
 
 // The page once shipped about 9 MB of PNG up front. These keep it light.
 
-test("background figures load only when their section is near", async ({
-  page,
-}) => {
+test("the one statue loads as a small WebP", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const busts = page.locator(".bust-bg .bust-img");
-  await expect(busts).toHaveCount(4);
-  await expect(page.locator(".bust-bg .bust-img[src]")).toHaveCount(0);
-
-  await page.locator("#figure-pythagoras").scrollIntoViewIfNeeded();
-  for (const bust of await busts.all()) {
-    await expect
-      .poll(() => bust.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
-  }
+  const statue = page.locator(".hero-statue");
+  await expect(statue).toHaveCount(1);
+  await expect
+    .poll(() => statue.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const src = await statue.evaluate(
+    (el) => (el as HTMLImageElement).currentSrc,
+  );
+  expect(src).toMatch(/\.webp$/);
+  const file = await page.request.get(src);
+  expect((await file.body()).length).toBeLessThan(150_000);
 });
 
 test("work screenshots load, as WebP sized for the screen", async ({

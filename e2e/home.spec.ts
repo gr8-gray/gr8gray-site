@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { OFFER } from "../src/data/site";
 
 // Customer path, step 1: a visitor lands on the page and every section of the
 // pitch is actually there. If any of these fail, the funnel is broken before
@@ -16,7 +17,7 @@ test.describe("home page renders", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /ship your site in two weeks/i,
+        name: /websites for contractors who are too busy to build one/i,
       }),
     ).toBeVisible();
   });
@@ -24,7 +25,7 @@ test.describe("home page renders", () => {
   test("all five pitch sections are present", async ({ page }) => {
     // Section ids double as the nav anchor contract — if one disappears,
     // nav links silently dead-end, so assert ids rather than headings alone.
-    for (const id of ["hero", "work", "pantheon", "how", "contact"]) {
+    for (const id of ["hero", "offer", "work", "how", "contact"]) {
       await expect(page.locator(`section#${id}`)).toBeAttached();
     }
     await expect(page.locator("#work h2")).toContainText(/recent builds/i);
@@ -51,5 +52,24 @@ test.describe("home page renders", () => {
   }) => {
     const workLinks = page.locator('#work a[href^="http"]');
     expect(await workLinks.count()).toBeGreaterThan(0);
+  });
+
+  test("the offer names its price, term and ownership", async ({ page }) => {
+    const offer = page.locator("#offer");
+    await expect(offer.locator("h2")).toHaveText(
+      `${OFFER.down} down. ${OFFER.monthly} a month for ${OFFER.months} months.`,
+    );
+    await expect(offer).toContainText(
+      `After ${OFFER.months} payments, you own the site`,
+    );
+  });
+
+  test("no price appears besides the offer's own", async ({ page }) => {
+    // textContent, so folded form options count too.
+    const text = await page
+      .locator("main")
+      .evaluate((main) => main.textContent ?? "");
+    const prices = new Set(text.match(/\$[\d.,]*\d[kK]?/g));
+    expect([...prices].sort()).toEqual([OFFER.down, OFFER.monthly].sort());
   });
 });

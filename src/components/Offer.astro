@@ -1,0 +1,36 @@
+---
+// The one offer. Amounts and term come from OFFER in src/data/site.ts.
+import { OFFER, SECTION_IDS } from "../data/site";
+
+const included = [
+  "Design and build of your site, made for phones first",
+  "Pages for your services, your job photos and the areas you cover",
+  "A quote request form that goes to your email",
+  "Hosting",
+  "Updates when your details, services or photos change",
+];
+---
+
+<section id={SECTION_IDS.offer} class="long">
+  <div class="wrap">
+    <div class="eyebrow">01<span class="sep">·</span>THE OFFER</div>
+    <h2>{OFFER.down} down. {OFFER.monthly} a month for {OFFER.months} months.</h2>
+
+    <div class="offer">
+      <div>
+        <h3>What the {OFFER.monthly} a month includes</h3>
+        <ul class="offer-list">
+          {included.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>After {OFFER.months} payments, you own the site</h3>
+        <p>The term is {OFFER.months} months. Once it is paid, the site is yours, and you pick what happens next:</p>
+        <ul class="offer-list">
+          <li><strong>Stay.</strong> I keep hosting and updating it for a smaller monthly fee. This is optional.</li>
+          <li><strong>Go.</strong> Take the site and host it somewhere else.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
