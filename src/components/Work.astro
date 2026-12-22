@@ -3,6 +3,7 @@
 // there, never inline here. The inline <script> below mirrors each slide's
 // data-* attributes; if you add a data attribute, wire it in BOTH the markup
 // and the script's render() or the info panel silently shows stale text.
+import { Image } from "astro:assets";
 import { portfolio } from "../data/portfolio";
 import { SECTION_IDS } from "../data/site";
 
@@ -49,10 +50,14 @@ const total = portfolio.length;
             >
               <div class="stage-img" data-tag={`IMG · ${domain(p.url)}`}>
                 {p.image && (
-                  <img
+                  <Image
                     src={p.image}
                     alt={p.imageAlt ?? `${p.name} homepage screenshot`}
-                    loading={i === 0 ? "eager" : "lazy"}
+                    widths={[640, 1024, 1440, 1920]}
+                    sizes="(max-width: 720px) calc(100vw - 140px), (max-width: 1016px) calc(100vw - 200px), 816px"
+                    format="webp"
+                    quality={85}
+                    loading="lazy"
                     decoding="async"
                   />
                 )}

@@ -4,19 +4,31 @@
 // figure entries — the is:inline script below matches them at scroll time.
 // The script is is:inline (emitted verbatim into the HTML), so it stays ES5-ish
 // and unbundled on purpose; don't add imports to it.
+import { getImage } from "astro:assets";
+import athena from "../assets/pantheon/athena.png";
+import hephaestus from "../assets/pantheon/hephaestus.png";
+import plato from "../assets/pantheon/plato.png";
+import pythagoras from "../assets/pantheon/pythagoras.png";
+
 const busts = [
-  { slug: "pythagoras", name: "Pythagoras", src: "/pantheon/pythagoras.png" },
-  { slug: "athena", name: "Athena", src: "/pantheon/athena.png" },
-  { slug: "plato", name: "Plato", src: "/pantheon/plato.png" },
-  { slug: "hephaestus", name: "Hephaestus", src: "/pantheon/hephaestus.png" },
+  { slug: "pythagoras", name: "Pythagoras", src: pythagoras },
+  { slug: "athena", name: "Athena", src: athena },
+  { slug: "plato", name: "Plato", src: plato },
+  { slug: "hephaestus", name: "Hephaestus", src: hephaestus },
 ];
+
+// The layer is position: fixed, so loading="lazy" would fetch every bust at
+// once. The script copies data-src to src as the figures come near instead.
+const webp = await Promise.all(
+  busts.map((b) => getImage({ src: b.src, format: "webp", quality: 85 })),
+);
 ---
 
 <div class="bust-bg" id="bustBg">
-  {busts.map((b) => (
+  {busts.map((b, i) => (
     b.src ? (
       <div class="bust-fig" data-figure={b.slug}>
-        <img src={b.src} alt="" aria-hidden="true" draggable="false" class="bust-img" loading="eager" />
+        <img data-src={webp[i].src} alt="" aria-hidden="true" draggable="false" class="bust-img" decoding="async" />
         <div class="bust-name">{b.name}</div>
       </div>
     ) : (
@@ -45,6 +57,15 @@ const busts = [
       for (var i = 0; i < classes.length; i++) bustBg.classList.remove(classes[i]);
     }
 
+    var pending = bustBg.querySelectorAll("img[data-src]");
+    function loadBusts() {
+      for (var i = 0; i < pending.length; i++) {
+        pending[i].src = pending[i].getAttribute("data-src");
+        pending[i].removeAttribute("data-src");
+      }
+      pending = [];
+    }
+
     var ticking = false;
     function update() {
       var vh = window.innerHeight;
@@ -57,6 +78,8 @@ const busts = [
       for (var i = 0; i < blocks.length; i++) {
         var b = blocks[i];
         var r = b.getBoundingClientRect();
+        // one screen ahead, so the bust is there when it fades in
+        if (pending.length && r.bottom > -vh && r.top < vh * 2) loadBusts();
         // block must actually intersect the viewport
         if (r.bottom <= 0 || r.top >= vh) continue;
         var bc = (r.top + r.bottom) / 2;
