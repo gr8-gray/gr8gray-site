@@ -26,8 +26,8 @@ export const included = [
     text: "I set it up or fix it, and match your name and number on the main directories. You own it.",
   },
   {
-    name: "One finished job a month",
-    text: "Text me a photo and a sentence. I add the job to your site and post it on Google. Forgot? I use one of your older photos.",
+    name: "A Google or social media post each month",
+    text: "Text me a photo of a finished job and a sentence about it. I write the post, put it on Google or Facebook, and add the job to your site. Forgot? I use one of your older photos.",
   },
   {
     name: "An easy way to ask for reviews",
