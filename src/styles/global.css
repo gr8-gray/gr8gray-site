@@ -1046,6 +1046,35 @@ footer {
   }
 }
 
+.contact-direct {
+  color: var(--paper-dim);
+  margin: 0;
+}
+.contact-mail {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-mail:hover {
+  color: var(--blue);
+}
+.more summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  cursor: pointer;
+}
+.more summary:hover {
+  color: var(--paper);
+}
+.more .form {
+  margin-top: 12px;
+}
+
 /* footer */
 .site-footer {
   padding: 28px 0 36px;

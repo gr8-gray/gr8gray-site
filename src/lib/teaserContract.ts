@@ -27,10 +27,13 @@ export const DEFAULT_FORMS_ORIGIN = "https://forms.gr8gray.dev";
 /** The Worker's only route (gr8gray-forms/src/index.ts — everything else 404s). */
 export const TEASER_PATH = "/teaser";
 
-/** All fields the Worker requires. Order matches the rendered form. */
-export const TEASER_FIELD_NAMES = [
-  "name_email",
-  "one_liner",
+/** Fields the Worker refuses to do without. Order matches the rendered form.
+ * (The Worker also still accepts the older single `name_email` field in place
+ * of `name` + `email`; this site no longer sends it.) */
+export const TEASER_REQUIRED_FIELDS = ["name", "email", "one_liner"] as const;
+
+/** Fields a visitor may leave blank. The Worker checks them when filled in. */
+export const TEASER_OPTIONAL_FIELDS = [
   "success_metric",
   "deadline",
   "budget",
@@ -40,11 +43,16 @@ export const TEASER_FIELD_NAMES = [
 /** Server-enforced max lengths for the free-text fields (mirrored as
  * `maxlength` attributes so the browser blocks before the Worker has to). */
 export const TEASER_FIELD_MAX = {
-  name_email: 200,
+  name: 100,
+  email: 254,
   one_liner: 500,
   success_metric: 500,
   examples: 1000,
 } as const;
+
+/** Shape of `email` the Worker accepts, as an HTML `pattern`. Stricter than
+ * the browser's own check, which lets addresses without a dot through. */
+export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
 
 /** `deadline` enum — Worker rejects anything else. Order = rendered order. */
 export const DEADLINE_VALUES = ["hard", "soft", "flexible"] as const;
@@ -67,4 +75,3 @@ export const TURNSTILE_TOKEN_FIELD = "cf-turnstile-response";
 
 export type DeadlineValue = (typeof DEADLINE_VALUES)[number];
 export type BudgetValue = (typeof BUDGET_VALUES)[number];
-export type TeaserFieldName = (typeof TEASER_FIELD_NAMES)[number];
