@@ -28,6 +28,6 @@ Single page, anchored sections:
 - `#hero` — strap-line + dual CTA
 - `#work` — 5 portfolio entries
 - `#about` — short bio
-- `#contact` — 6-field teaser form (Phase A: manual reply within 24 hr)
+- `#contact` — teaser form: name, email and what you need, plus optional details (Phase A: manual reply within 24 hr)
 
 Copy lives in `src/data/` (`about.ts`, `portfolio.ts`) and the section components in `src/components/`.

@@ -74,15 +74,19 @@ in lockstep, and each carries a header pointing at the other.
 - Payload fields — names, max lengths, and enum values are validated server-side
   and must match exactly:
 
-  | field                   | constraint                                                        |
-  | ----------------------- | ----------------------------------------------------------------- |
-  | `name_email`            | string, ≤200                                                      |
-  | `one_liner`             | string, ≤500                                                      |
-  | `success_metric`        | string, ≤500                                                      |
-  | `deadline`              | `hard` \| `soft` \| `flexible`                                    |
-  | `budget`                | `lt2k` \| `2to5k` \| `5to10k` \| `10to25k` \| `gt25k` \| `unsure` |
-  | `examples`              | string, ≤1000                                                     |
-  | `cf-turnstile-response` | Turnstile token (widget injects it into FormData)                 |
+  | field                   | constraint                                                                  |
+  | ----------------------- | --------------------------------------------------------------------------- |
+  | `name`                  | required string, ≤100                                                       |
+  | `email`                 | required, `EMAIL_PATTERN`, ≤254                                             |
+  | `one_liner`             | required string, ≤500 (labelled "What do you need?")                        |
+  | `success_metric`        | optional string, ≤500                                                       |
+  | `deadline`              | optional: `hard` \| `soft` \| `flexible`                                    |
+  | `budget`                | optional: `lt2k` \| `2to5k` \| `5to10k` \| `10to25k` \| `gt25k` \| `unsure` |
+  | `examples`              | optional string, ≤1000                                                      |
+  | `cf-turnstile-response` | Turnstile token (widget injects it into FormData)                           |
+
+  Optional fields sit in a closed `<details>` and are posted as `""` when untouched. The Worker still accepts the
+  older six-field payload (`name_email`), so it deploys first; this form needs a Worker that knows the short payload.
 
 - Responses the inline script handles: `200 {ok,id}` success; `202` submission
   saved but email delivery failed (still shown as success); `400` validation;
