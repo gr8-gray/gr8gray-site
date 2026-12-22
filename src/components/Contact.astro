@@ -1,5 +1,5 @@
 ---
-import { SECTION_IDS } from "../data/site";
+import { CONTACT_EMAIL, SECTION_IDS } from "../data/site";
 // The teaser form — the site's entire conversion path. Field names, max
 // lengths, and enum values are a cross-repo contract with the gr8gray-forms
 // Worker, single-sourced in src/lib/teaserContract.ts. Read that file's
@@ -8,6 +8,7 @@ import {
   BUDGET_VALUES,
   DEADLINE_VALUES,
   DEFAULT_FORMS_ORIGIN,
+  EMAIL_PATTERN,
   TEASER_FIELD_MAX,
   TEASER_PATH,
 } from "../lib/teaserContract";
@@ -35,49 +36,59 @@ const [B_LT2K, B_2TO5K, B_5TO10K, B_10TO25K, B_GT25K, B_UNSURE] = BUDGET_VALUES;
   <div class="wrap">
     <div class="eyebrow">04<span class="sep">·</span>CONTACT</div>
     <h2>Start a project.</h2>
+    <p class="contact-direct">Prefer email? <a class="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
 
     <form id="teaser-form" class="form" action={formEndpoint} method="POST">
       <div class="field">
-        <label for="name_email">NAME + EMAIL</label>
-        <input id="name_email" name="name_email" type="text" required maxlength={TEASER_FIELD_MAX.name_email} placeholder="Eric Gray · eric@example.com" />
+        <label for="name">NAME</label>
+        <input id="name" name="name" type="text" autocomplete="name" required maxlength={TEASER_FIELD_MAX.name} />
       </div>
       <div class="field">
-        <label for="one_liner">PROJECT — ONE LINER</label>
-        <input id="one_liner" name="one_liner" type="text" required maxlength={TEASER_FIELD_MAX.one_liner} placeholder="What are you building, in one sentence." />
+        <label for="email">EMAIL</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength={TEASER_FIELD_MAX.email} pattern={EMAIL_PATTERN} title="An email address, like name@example.com" />
       </div>
-
       <div class="field full">
-        <label for="success_metric">SUCCESS METRIC IN 90 DAYS</label>
-        <textarea id="success_metric" name="success_metric" required maxlength={TEASER_FIELD_MAX.success_metric} placeholder="What does the site need to have done by then."></textarea>
+        <label for="one_liner">WHAT DO YOU NEED?</label>
+        <textarea id="one_liner" name="one_liner" required maxlength={TEASER_FIELD_MAX.one_liner}></textarea>
       </div>
 
-      <div class="field">
-        <label for="deadline">TIMELINE</label>
-        <select id="deadline" name="deadline" required>
-          <option value="">Choose one</option>
-          <option value={DL_HARD}>Hard date</option>
-          <option value={DL_SOFT}>Soft target</option>
-          <option value={DL_FLEX}>Flexible</option>
-        </select>
-      </div>
+      <details class="full more">
+        <summary>Add details (optional)</summary>
+        <div class="form">
+          <div class="field full">
+            <label for="success_metric">SUCCESS METRIC IN 90 DAYS</label>
+            <textarea id="success_metric" name="success_metric" maxlength={TEASER_FIELD_MAX.success_metric} placeholder="What does the site need to have done by then."></textarea>
+          </div>
 
-      <div class="field">
-        <label for="budget">BUDGET</label>
-        <select id="budget" name="budget" required>
-          <option value="">Choose one</option>
-          <option value={B_LT2K}>&lt; $2.5K</option>
-          <option value={B_2TO5K}>$2.5K – $5K</option>
-          <option value={B_5TO10K}>$5K – $10K</option>
-          <option value={B_10TO25K}>$10K – $25K</option>
-          <option value={B_GT25K}>$25K+</option>
-          <option value={B_UNSURE}>Not sure</option>
-        </select>
-      </div>
+          <div class="field">
+            <label for="deadline">TIMELINE</label>
+            <select id="deadline" name="deadline">
+              <option value="">Choose one</option>
+              <option value={DL_HARD}>Hard date</option>
+              <option value={DL_SOFT}>Soft target</option>
+              <option value={DL_FLEX}>Flexible</option>
+            </select>
+          </div>
 
-      <div class="field full">
-        <label for="examples">EXAMPLES — SITES YOU LIKE</label>
-        <textarea id="examples" name="examples" required maxlength={TEASER_FIELD_MAX.examples} placeholder="Links or names. Anything that shows the tone."></textarea>
-      </div>
+          <div class="field">
+            <label for="budget">BUDGET</label>
+            <select id="budget" name="budget">
+              <option value="">Choose one</option>
+              <option value={B_LT2K}>&lt; $2.5K</option>
+              <option value={B_2TO5K}>$2.5K – $5K</option>
+              <option value={B_5TO10K}>$5K – $10K</option>
+              <option value={B_10TO25K}>$10K – $25K</option>
+              <option value={B_GT25K}>$25K+</option>
+              <option value={B_UNSURE}>Not sure</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="examples">EXAMPLES — SITES YOU LIKE</label>
+            <textarea id="examples" name="examples" maxlength={TEASER_FIELD_MAX.examples} placeholder="Links or names. Anything that shows the tone."></textarea>
+          </div>
+        </div>
+      </details>
 
       <div class="full">
         <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark"></div>
