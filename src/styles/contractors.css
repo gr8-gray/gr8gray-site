@@ -1,4 +1,4 @@
-/* /contractors only. Phone first; the one wider layout starts at 860px. */
+/* The home page only. Phone first; the one wider layout starts at 860px. */
 :root {
   --paper: #fffdf7;
   --sand: #f3ede0;
@@ -96,7 +96,7 @@ footer {
 }
 
 section {
-  padding-block: 56px;
+  padding-block: 44px;
 }
 
 .button {
@@ -142,6 +142,15 @@ section {
   font-size: 15px;
   line-height: 1.25;
   color: var(--soft);
+}
+
+.top a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .top strong {
@@ -201,7 +210,7 @@ figcaption {
 
 /* only the top of the phone, standing on the edge below it */
 .phone.cut {
-  height: 440px;
+  height: 340px;
   border-bottom: 0;
   border-radius: 38px 38px 0 0;
 }
@@ -233,6 +242,10 @@ figcaption {
 }
 
 /* four steps, in order */
+.how {
+  background: var(--sand);
+}
+
 .how ol {
   counter-reset: step;
 }
@@ -260,10 +273,6 @@ figcaption {
 }
 
 /* the price, as a sheet off a quote pad */
-.cost {
-  padding-top: 16px;
-}
-
 .sheet {
   padding: 34px 20px 24px;
   background:
@@ -308,7 +317,6 @@ figcaption {
   flex-direction: column-reverse;
   gap: 28px;
   padding-bottom: 0;
-  background: var(--sand);
 }
 
 .real p + p {
@@ -323,11 +331,20 @@ figcaption a {
   padding-block: 10px;
 }
 
-/* who */
+/* who: the photo sits beside the text, also on phones */
+.who {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
 .who img {
-  width: 200px;
+  width: 104px;
   border-radius: 8px;
-  margin-bottom: 20px;
+}
+
+.who h2 {
+  font-size: clamp(30px, 8vw, 54px);
 }
 
 .who h2 {
@@ -476,6 +493,7 @@ footer {
   }
 
   .get > div {
+    align-self: center;
     padding-bottom: 88px;
   }
 
@@ -499,10 +517,6 @@ footer {
 
   .how li::before {
     top: 0;
-  }
-
-  .cost {
-    padding-top: 0;
   }
 
   .sheet {
@@ -535,13 +549,12 @@ footer {
   }
 
   .who {
-    display: flex;
     align-items: center;
     gap: 40px;
   }
 
   .who img {
-    margin: 0;
+    width: 200px;
   }
 
   .start {

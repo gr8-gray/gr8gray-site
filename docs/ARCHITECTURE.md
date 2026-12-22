@@ -1,7 +1,7 @@
 # gr8gray-site — Architecture
 
 Freelance lead-funnel site for Eric Gray, live at **https://gr8gray.dev**.
-Single-page Astro static site. Its one job: convert a visitor into a teaser-form
+Two-page Astro static site. Its one job: convert a visitor into a teaser-form
 submission. The form is handled by a **separate repo** — `gr8-gray/gr8gray-forms`
 (Cloudflare Worker). Read "The site↔forms contract" below before touching the form.
 
@@ -9,9 +9,9 @@ submission. The form is handled by a **separate repo** — `gr8-gray/gr8gray-for
 
 ```
 astro.config.mjs          Astro config: site=https://gr8gray.dev, Tailwind v4 via Vite plugin
-src/pages/index.astro     The home page. Assembles components in order:
+src/pages/work.astro      The portfolio at /work/. Assembles components in order:
                           Hero → Work → ProductEngineering → About → Contact (+ Nav in components, Footer)
-src/pages/contractors.astro  Light landing page for contractors at /contractors/. Own stylesheet
+src/pages/index.astro     The home page: websites for contractors. Own stylesheet
                           (src/styles/contractors.css, no global.css), text and prices in
                           src/data/contractors.ts, own short form (ContractorForm.astro, same
                           forms contract). Set SAMPLE_SITE_URL to show the sample site link.
@@ -22,8 +22,8 @@ src/lib/
 src/components/
   Nav.astro               Doc-strip nav markup — currently NOT rendered (imported nowhere;
                           `docstrip` is absent from the built HTML). Kept intentionally;
-                          wire it into index.astro if the strip should come back.
-  Hero.astro              <section id="hero">, h1 "Ship your site in two weeks."
+                          wire it into work.astro if the strip should come back.
+  Hero.astro              <section id="hero">, h1 "Sites and apps I have built."
   Work.astro              <section id="work"> "Recent builds." — renders src/data/portfolio.ts
   ProductEngineering.astro <section id="pantheon"> "Personal firmware." — the four-figures block
   About.astro             <section id="how"> "Process — five steps, no surprises."

@@ -23,7 +23,7 @@ test.describe("teaser form", () => {
     // tests, even if a spec bug bypasses client-side validation.
     await page.route("**/teaser", (route) => route.abort());
     // domcontentloaded, not load — see home.spec.ts.
-    await page.goto("/#contact", { waitUntil: "domcontentloaded" });
+    await page.goto("/work/#contact", { waitUntil: "domcontentloaded" });
   });
 
   test("renders with the full field contract", async ({ page }) => {

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 test("background figures load only when their section is near", async ({
   page,
 }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/work/", { waitUntil: "domcontentloaded" });
   const busts = page.locator(".bust-bg .bust-img");
   await expect(busts).toHaveCount(4);
   await expect(page.locator(".bust-bg .bust-img[src]")).toHaveCount(0);
@@ -21,7 +21,7 @@ test("background figures load only when their section is near", async ({
 test("work screenshots load, as WebP sized for the screen", async ({
   page,
 }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/work/", { waitUntil: "domcontentloaded" });
   await page.locator("#work").scrollIntoViewIfNeeded();
   const shots = page.locator("#work .stage-img img");
   expect(await shots.count()).toBeGreaterThan(0);

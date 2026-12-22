@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-// Customer path, step 1: a visitor lands on the page and every section of the
-// pitch is actually there. If any of these fail, the funnel is broken before
-// the form is even reached.
+// The portfolio at /work: every section is there and its links lead somewhere.
 
-test.describe("home page renders", () => {
+test.describe("work page renders", () => {
   test.beforeEach(async ({ page }) => {
     // domcontentloaded, not load: assertions auto-wait anyway, and the full
     // load event stalls on heavyweight background art over slow links.
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/work/", { waitUntil: "domcontentloaded" });
   });
 
   test("loads with the expected title and headline", async ({ page }) => {
@@ -16,9 +14,20 @@ test.describe("home page renders", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /ship your site in two weeks/i,
+        name: /sites and apps i have built/i,
       }),
     ).toBeVisible();
+  });
+
+  test("nothing contradicts the offer on the home page", async ({ page }) => {
+    const text = (await page.locator("main").textContent()) ?? "";
+    expect(text).toMatch(/fixed price/i);
+    expect(text).not.toMatch(
+      /\$2,500|right now|· booking|six-question|6-question/i,
+    );
+    await expect(
+      page.getByRole("link", { name: /websites for contractors/i }),
+    ).toHaveAttribute("href", "/");
   });
 
   test("all five pitch sections are present", async ({ page }) => {

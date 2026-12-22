@@ -5,25 +5,29 @@ import { expect, test } from "@playwright/test";
 
 const SITE = "https://gr8gray.dev";
 
-test("the page names its canonical URL and link preview", async ({ page }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    `${SITE}/`,
-  );
-  for (const [selector, content] of [
-    ['meta[property="og:title"]', await page.title()],
-    ['meta[property="og:url"]', `${SITE}/`],
-    ['meta[property="og:image"]', `${SITE}/og.png`],
-    ['meta[name="twitter:card"]', "summary_large_image"],
-    ['meta[name="twitter:image"]', `${SITE}/og.png`],
-  ]) {
-    await expect(page.locator(selector), selector).toHaveAttribute(
-      "content",
-      content,
+for (const [path, image] of [
+  ["/", "og-contractors.png"],
+  ["/work/", "og.png"],
+]) {
+  test(`${path} names its canonical URL and link preview`, async ({ page }) => {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `${SITE}${path}`,
     );
-  }
-});
+    for (const [selector, content] of [
+      ['meta[property="og:title"]', await page.title()],
+      ['meta[property="og:url"]', `${SITE}${path}`],
+      ['meta[property="og:image"]', `${SITE}/${image}`],
+      ['meta[name="twitter:card"]', "summary_large_image"],
+    ]) {
+      await expect(page.locator(selector), selector).toHaveAttribute(
+        "content",
+        content,
+      );
+    }
+  });
+}
 
 test("the preview image is a 1200x630 PNG", async ({ request }) => {
   const r = await request.get("/og.png");
@@ -40,5 +44,9 @@ test("robots.txt and sitemap.xml are real files", async ({ request }) => {
 
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.headers()["content-type"]).toContain("xml");
-  expect(await sitemap.text()).toContain(`<loc>${SITE}/</loc>`);
+  const urls = await sitemap.text();
+  for (const path of ["/", "/work/"]) {
+    expect(urls).toContain(`<loc>${SITE}${path}</loc>`);
+  }
+  expect(urls).not.toContain("contractors");
 });

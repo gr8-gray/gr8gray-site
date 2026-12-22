@@ -17,7 +17,7 @@ for (const withDetails of [false, true]) {
     // Never production, whatever the build says: that would email a real lead.
     await page.route(`${DEFAULT_FORMS_ORIGIN}/**`, (route) => route.abort());
 
-    await page.goto("/#contact", { waitUntil: "domcontentloaded" });
+    await page.goto("/work/#contact", { waitUntil: "domcontentloaded" });
     const form = page.locator("form#teaser-form");
     expect(await form.getAttribute("action")).not.toContain(
       DEFAULT_FORMS_ORIGIN,
@@ -56,12 +56,12 @@ for (const withDetails of [false, true]) {
   });
 }
 
-test("the short form on /contractors submits and shows success", async ({
+test("the short form on the home page submits and shows success", async ({
   page,
 }) => {
   await page.route(`${DEFAULT_FORMS_ORIGIN}/**`, (route) => route.abort());
 
-  await page.goto("/contractors/#start", { waitUntil: "domcontentloaded" });
+  await page.goto("/#start", { waitUntil: "domcontentloaded" });
   const form = page.locator("form#contractor-form");
   expect(await form.getAttribute("action")).not.toContain(DEFAULT_FORMS_ORIGIN);
 

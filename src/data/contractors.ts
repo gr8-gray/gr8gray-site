@@ -1,4 +1,4 @@
-/** Text and prices for the /contractors page. */
+/** Text and prices for the home page. */
 
 /** The only prices on the page. `after` is optional, once the site is paid. */
 export const OFFER = {
@@ -23,11 +23,6 @@ export const included = [
   {
     name: "Your number, one tap away",
     text: "Call and quote buttons stay in reach on a phone.",
-  },
-  // This service must be running before the page is published.
-  {
-    name: "Quote requests answered right away",
-    text: "Customers who leave an email get an automatic note that it arrived. You get a reply drafted by software, to check and send yourself.",
   },
   {
     name: "Hosting and small changes",

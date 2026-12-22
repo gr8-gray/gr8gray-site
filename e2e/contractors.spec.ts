@@ -7,11 +7,11 @@ import {
   TEASER_REQUIRED_FIELDS,
 } from "../src/lib/teaserContract";
 
-// The landing page for contractors. Nothing here reaches a forms Worker: every
+// The home page: the offer for contractors. Nothing here reaches a forms Worker: every
 // request to it is aborted. The full submission is in happy-path.spec.ts.
 test.beforeEach(async ({ page }) => {
   await page.route(`**${TEASER_PATH}`, (route) => route.abort());
-  await page.goto("/contractors/", { waitUntil: "domcontentloaded" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
 });
 
 test("the first screen says what, how much and what to do", async ({
@@ -58,6 +58,18 @@ test("the sample is labelled, and linked only once it is live", async ({
   await expect(page.getByRole("link", { name: "See it live" })).toHaveCount(
     SAMPLE_SITE_URL ? 1 : 0,
   );
+});
+
+test("only services that exist are offered", async ({ page }) => {
+  const get = page.locator(".get");
+  await expect(get).toContainText("A quote form for your trade");
+  await expect(get).not.toContainText(/right away|automatic|drafted/i);
+});
+
+test("the portfolio is one tap from the top", async ({ page }) => {
+  await page.locator(".top").getByRole("link", { name: "My work" }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.locator("#work h2")).toBeVisible();
 });
 
 test("the form matches the Worker's required fields", async ({ page }) => {

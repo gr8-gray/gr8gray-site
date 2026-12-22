@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 test.skip(({ isMobile }) => !isMobile, "phone layouts only");
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/work/", { waitUntil: "domcontentloaded" });
 });
 
 test("the page does not scroll sideways", async ({ page }) => {
