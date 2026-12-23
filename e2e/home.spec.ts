@@ -1,55 +1,253 @@
 import { expect, test } from "@playwright/test";
+import {
+  bio,
+  checks,
+  HEADLINE,
+  OFFER_LINE,
+  tags,
+  terms,
+} from "../src/data/contractors";
+import { CONTACT_EMAIL } from "../src/data/site";
+import {
+  EMAIL_PATTERN,
+  TEASER_FIELD_MAX,
+  TEASER_PATH,
+  TEASER_REQUIRED_FIELDS,
+} from "../src/lib/teaserContract";
 
-// Customer path, step 1: a visitor lands on the page and every section of the
-// pitch is actually there. If any of these fail, the funnel is broken before
-// the form is even reached.
+// The home page. Nothing here reaches a forms Worker: every
+// request to it is aborted. The full submission is in happy-path.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.route(`**${TEASER_PATH}`, (route) => route.abort());
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+});
 
-test.describe("home page renders", () => {
-  test.beforeEach(async ({ page }) => {
-    // domcontentloaded, not load: assertions auto-wait anyway, and the full
-    // load event stalls on heavyweight background art over slow links.
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-  });
+const heading = `${HEADLINE.before} ${HEADLINE.place} ${HEADLINE.after}`;
 
-  test("loads with the expected title and headline", async ({ page }) => {
-    await expect(page).toHaveTitle(/gr8gray\.dev/i);
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: /ship your site in two weeks/i,
-      }),
-    ).toBeVisible();
-  });
+test("the first screen says what, the offer and what to do", async ({
+  page,
+}) => {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  for (const part of [
+    page.getByRole("heading", { level: 1 }),
+    page.locator(".hero").getByText(OFFER_LINE, { exact: true }),
+    page.locator("#hero-button"),
+  ]) {
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
+});
 
-  test("all five pitch sections are present", async ({ page }) => {
-    // Section ids double as the nav anchor contract — if one disappears,
-    // nav links silently dead-end, so assert ids rather than headings alone.
-    for (const id of ["hero", "work", "pantheon", "how", "contact"]) {
-      await expect(page.locator(`section#${id}`)).toBeAttached();
+test("the only price is $0 and no claim goes too far", async ({ page }) => {
+  const main = page.locator("main");
+  for (const item of [...tags, ...terms, ...checks]) {
+    await expect(main).toContainText(item.text);
+  }
+  for (const fact of bio.facts) {
+    await expect(page.locator(".who")).toContainText(fact);
+  }
+  // Without the spinning digits, which are only decoration.
+  const text = await main.evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll("[aria-hidden]")) {
+      hidden.remove();
     }
-    await expect(page.locator("#work h2")).toContainText(/recent builds/i);
-    await expect(page.locator("#how h2")).toContainText(/process/i);
+    return copy.textContent ?? "";
   });
+  expect([...new Set(text.match(/\$\d[\d.,]*/g))]).toEqual(["$0"]);
+  expect(text).not.toMatch(
+    /a month|monthly|24 hours|SDVOSB|VOSB|certified|clearance|guarantee/i,
+  );
+  expect(text, "no code shows on the page").not.toMatch(/<!--|-->|undefined/);
+  // Eric's number is not published.
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(page.locator(".hero .caption")).toContainText("made-up company");
+});
 
-  test("nav links target existing anchors", async ({ page }) => {
-    const hrefs = await page
-      .locator('nav a[href^="#"], header a[href^="#"], a[href^="#"]')
-      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    // Every in-page link must resolve to a real element — a renamed section id
-    // is the most likely regression on a single-page layout.
-    for (const href of new Set(hrefs)) {
-      if (!href || href === "#") continue;
-      await expect(
-        page.locator(href).first(),
-        `anchor target ${href}`,
-      ).toBeAttached();
-    }
-  });
+test("nothing links to the old portfolio", async ({ page }) => {
+  await expect(page.locator('a[href*="/work"]')).toHaveCount(0);
+});
 
-  test("portfolio shows at least one work card with a link", async ({
+test("the switch breaks and fixes the example by keyboard", async ({
+  page,
+}) => {
+  const toggle = page.getByRole("switch", { name: "Show the fixed site" });
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
+  await toggle.focus();
+  const before = await toggle.getAttribute("aria-checked");
+  const after = before === "true" ? "false" : "true";
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", after);
+  // The opening animation must not flip it back.
+  await page.waitForTimeout(1200);
+  await expect(toggle).toHaveAttribute("aria-checked", after);
+});
+
+test("the carousel reaches both ends", async ({ page }) => {
+  const next = page.locator("#next");
+  await next.scrollIntoViewIfNeeded();
+  await expect(page.locator("#prev")).toBeDisabled();
+  const cards = await page.locator("#deck > li").count();
+  for (let i = 1; i < cards; i++) {
+    await next.click();
+    if (i < cards - 1) await page.waitForTimeout(700);
+  }
+  await expect(next).toBeDisabled();
+  await expect(page.locator("#prev")).toBeEnabled();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("everything can be read, with an address to write to", async ({
     page,
   }) => {
-    const workLinks = page.locator('#work a[href^="http"]');
-    expect(await workLinks.count()).toBeGreaterThan(0);
+    await expect(page.locator("h1")).toHaveText(heading);
+    await expect(page.locator(".good")).toBeVisible();
+    await expect(page.locator("#tags")).toContainText(tags[0].text);
+    await expect(page.locator("#start").getByText(CONTACT_EMAIL)).toBeVisible();
+    // Playwright does not render noscript text, so this reads the page source.
+    expect(await (await page.request.get("/")).text()).toContain(
+      "This form needs JavaScript.",
+    );
+  });
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("the page starts, and stays, fixed", async ({ page }) => {
+    await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
+    await expect(page.locator("html")).not.toHaveClass(/motion|broken/);
+    await expect(page.locator("#switch")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+});
+
+test("the form matches the Worker's required fields", async ({ page }) => {
+  const form = page.locator("#contractor-form");
+  for (const name of TEASER_REQUIRED_FIELDS) {
+    const field = form.locator(`[name="${name}"]`);
+    await expect(field).toHaveAttribute("required", "");
+    await expect(field).toHaveAttribute(
+      "maxlength",
+      String(TEASER_FIELD_MAX[name]),
+    );
+  }
+  await form.getByRole("button", { name: "Send" }).click();
+  expect(
+    await form.evaluate((f) => (f as HTMLFormElement).checkValidity()),
+  ).toBe(false);
+  await expect(page.locator("#form-status")).toHaveText("");
+});
+
+/** Stands in for the spam check: one new token per reset, like the real one. */
+const fakeCheck = `(() => {
+  let n = 0;
+  const box = document.querySelector(".cf-turnstile");
+  const field = document.createElement("input");
+  field.type = "hidden"; field.name = "cf-turnstile-response";
+  box.append(field);
+  const reset = () => { field.value = "token-" + ++n; };
+  window.turnstile = { reset };
+  setTimeout(reset, 600);
+})()`;
+
+test("a failed send says so, keeps the text, and can be tried again", async ({
+  page,
+}) => {
+  const tokens: string[] = [];
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: fakeCheck }),
+  );
+  await page.route(`**${TEASER_PATH}`, (route) => {
+    tokens.push(route.request().postDataJSON()["cf-turnstile-response"]);
+    return tokens.length === 1
+      ? route.abort()
+      : route.fulfill({
+          json: { ok: true },
+          headers: { "access-control-allow-origin": "*" },
+        });
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const form = page.locator("#contractor-form");
+  await expect(form.locator('[name="email"]')).toHaveAttribute(
+    "pattern",
+    EMAIL_PATTERN,
+  );
+  await form.locator('[name="name"]').fill("Playwright");
+  await form.locator('[name="email"]').fill("noreply@example.com");
+  await form.locator('[name="one_liner"]').fill("not a lead");
+  const send = form.getByRole("button", { name: "Send" });
+  await send.click();
+  const status = page.locator("#form-status");
+  await expect(status).toHaveText(
+    `That did not send. Please email ${CONTACT_EMAIL}.`,
+  );
+  await expect(page.locator("#heart")).toBeHidden();
+  await expect(form.locator('[name="name"]')).toHaveValue("Playwright");
+
+  // Each token works once, so the second try needs a new one.
+  await send.click();
+  await expect(status).toHaveText("Sent. I'll reply within one business day.");
+  expect(tokens).toEqual(["token-1", "token-2"]);
+});
+
+test.describe("on a phone", () => {
+  test.skip(({ isMobile }) => !isMobile, "phone layouts only");
+
+  test("nothing scrolls sideways and every target is 44px", async ({
+    page,
+  }) => {
+    const { extra, small } = await page.evaluate(() => ({
+      extra:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+      small: [
+        ...document.querySelectorAll("a, button, input:not([type=hidden])"),
+      ]
+        .filter((el) => el.checkVisibility())
+        .map((el) => [
+          el.textContent,
+          Math.round(el.getBoundingClientRect().height),
+        ])
+        .filter(([, height]) => Number(height) < 44),
+    }));
+    expect(extra).toBe(0);
+    expect(small).toEqual([]);
+  });
+
+  test("the bottom button never shows over the form", async ({ page }) => {
+    const bar = page.locator("#sticky");
+    await expect(bar).toBeHidden();
+    await page.locator(".check").scrollIntoViewIfNeeded();
+    await expect(bar).toBeVisible();
+    // Check every position from the form's first appearance to the page end.
+    for (const field of ["name", "email", "one_liner"]) {
+      await page.locator(`#contractor-form [name="${field}"]`).focus();
+      await expect(bar).toBeHidden();
+    }
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await expect(bar).toBeHidden();
+  });
+
+  test("pictures stay light on mobile data", async ({ page }) => {
+    let bytes = 0;
+    page.on("response", async (r) => {
+      if (r.request().resourceType() === "image") {
+        bytes += await r.body().then(
+          (body) => body.length,
+          () => 0,
+        );
+      }
+    });
+    await page.reload({ waitUntil: "load" });
+    for (const img of await page.locator("main img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el) => (el as HTMLImageElement).complete))
+        .toBe(true);
+    }
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThan(250_000);
   });
 });

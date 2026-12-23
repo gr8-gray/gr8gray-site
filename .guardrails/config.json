@@ -23,10 +23,7 @@
   "singleSource": {
     "home": "src/data/site.ts",
     "literals": [
-      "CHALMETTE, LA",
-      "LONGSCROLL-PANTHEON-V1",
-      "eric@gr8gray.dev",
-      "ERIC@GR8GRAY.DEV"
+      "eric@gr8gray.dev"
     ]
   },
   "typecheck": {

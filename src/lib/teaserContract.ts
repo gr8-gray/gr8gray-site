@@ -10,8 +10,8 @@
  * any drift means production submissions start failing with 400s.
  *
  * Consumed by:
- *   src/components/Contact.astro    (form markup: endpoint, maxlengths, enum values)
- *   e2e/contact-form.spec.ts        (asserts the rendered DOM matches this contract)
+ *   src/components/ContractorForm.astro  (form markup: endpoint, maxlengths)
+ *   e2e/home.spec.ts                     (asserts the rendered DOM matches this contract)
  *
  * Cross-repo traps that CANNOT be imported and are enforced only by the
  * lockstep rule + e2e suites:
@@ -32,7 +32,7 @@ export const TEASER_PATH = "/teaser";
  * of `name` + `email`; this site no longer sends it.) */
 export const TEASER_REQUIRED_FIELDS = ["name", "email", "one_liner"] as const;
 
-/** Fields a visitor may leave blank. The Worker checks them when filled in. */
+/** Fields the Worker checks when present. The form does not show them. */
 export const TEASER_OPTIONAL_FIELDS = [
   "success_metric",
   "deadline",

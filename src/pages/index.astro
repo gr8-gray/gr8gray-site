@@ -1,59 +1,201 @@
 ---
-import "../styles/global.css";
-import About from "../components/About.astro";
-import Contact from "../components/Contact.astro";
-import Footer from "../components/Footer.astro";
-import Hero from "../components/Hero.astro";
-import PantheonBackground from "../components/PantheonBackground.astro";
-import ProductEngineering from "../components/ProductEngineering.astro";
-import Work from "../components/Work.astro";
-import { SITE_DOMAIN } from "../data/site";
+// The home page, for local owners who just got an email or a call from Eric.
+// It has its own stylesheet and does not load global.css. Text: src/data/contractors.ts.
+import "../styles/home.css";
+import { Image } from "astro:assets";
+import eric from "../assets/contractors/eric.jpg";
+import bayou from "../assets/work/bayou.png";
+import ohw from "../assets/work/ohw.png";
+import ContractorForm from "../components/ContractorForm.astro";
+import ExamplePhone from "../components/ExamplePhone.astro";
+import {
+  bio,
+  checks,
+  HEADLINE,
+  OFFER_LINE,
+  REPLY_TIME,
+  tags,
+  terms,
+} from "../data/contractors";
+import { CONTACT_EMAIL } from "../data/site";
 
-const title = `Eric Gray · ${SITE_DOMAIN} · Senior dev, two-week delivery, fixed price`;
+const title = "Gr8Gray | Website repair for New Orleans-area businesses";
 const description =
-  "Senior dev. Two-week typical delivery. Fixed price. One active project at a time, scoped against a written SOW.";
-const canonical = new URL(Astro.url.pathname, Astro.site);
-// Link previews need an absolute image URL. The file is 1200x630.
-const previewImage = new URL("/og.png", Astro.site);
+  "Dead website, broken contact button or wrong info on Google? Eric Gray in Chalmette fixes it. The first fix is free.";
+const canonical = new URL("/", Astro.site);
+const work = [
+  {
+    name: "Bayou Charity",
+    url: "https://bayoucharity.org",
+    image: bayou,
+    text: "A Louisiana nonprofit. Donations, volunteer signup and a members' area.",
+  },
+  {
+    name: "Operation Healing Waters",
+    url: "https://operationhealingwaters.org",
+    image: ohw,
+    text: "A nonprofit that runs free fishing trips for veterans and young people.",
+  },
+];
+const image = new URL("/og-home.png", Astro.site);
+const business = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Gr8Gray",
+  description,
+  url: canonical,
+  image,
+  email: CONTACT_EMAIL,
+  founder: { "@type": "Person", name: "Eric Gray" },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Chalmette",
+    addressRegion: "LA",
+    addressCountry: "US",
+  },
+  areaServed: "New Orleans metropolitan area",
+};
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#1d49d6" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE_DOMAIN} />
+    <meta property="og:site_name" content="Gr8Gray" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={previewImage} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`Eric Gray · Senior dev · ${SITE_DOMAIN}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={previewImage} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Motion is opt-in: without this script the page is already in its final state.
+      // If the page script never arrives, everything goes back to that state.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const root = document.documentElement;
+        root.classList.add("motion", "broken");
+        setTimeout(() => {
+          if (!root.dataset.ready) root.classList.remove("motion", "broken");
+        }, 4000);
+      }
+    </script>
   </head>
   <body>
-    <PantheonBackground />
+    <div class="hero" id="hero">
+      <div class="day" aria-hidden="true"></div>
+      <header class="top">
+        <Image src={eric} alt="" width={44} height={44} densities={[1, 2]} format="webp" loading="eager" />
+        <p><strong>Gr8Gray</strong><br />Eric Gray, Chalmette</p>
+      </header>
+      <div class="hero-grid">
+        <div class="hero-text">
+          <h1>{HEADLINE.before} <span class="whole">{HEADLINE.place}</span> {HEADLINE.after}</h1>
+          <p class="lead">{OFFER_LINE}</p>
+          <a class="cta" id="hero-button" href="#start"><span>Tell me what's broken</span></a>
+        </div>
+        <div class="demo">
+          <button class="switch" id="switch" type="button" role="switch" aria-checked="true" aria-label="Show the fixed site">
+            <span class="word off">Broken</span>
+            <span class="track"><span class="knob"></span></span>
+            <span class="word on">Fixed</span>
+          </button>
+          <ExamplePhone />
+          <p class="caption">An example. Batture Fence &amp; Gate is a made-up company.</p>
+        </div>
+      </div>
+    </div>
+
     <main>
-      <Hero />
-      <Work />
-      <ProductEngineering />
-      <About />
-      <Contact />
+      <section class="fix">
+        <h2>What I fix</h2>
+        <ul class="tags" id="tags">
+          {tags.map((t, i) => <li style={`--i:${i}`}><h3>{t.name}</h3><p>{t.text}</p></li>)}
+        </ul>
+      </section>
+
+      <section class="offer" id="offer">
+        <div class="zero">
+          <span class="sr">$0</span>
+          <span class="odo" aria-hidden="true">$<span class="slot"><span class="reel">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <span>{n}</span>)}</span></span></span>
+        </div>
+        <div>
+          <h2>Your first fix costs nothing</h2>
+          <dl>
+            {terms.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="check">
+        <h2>Got an email from me? Check it yourself.</h2>
+        <ol>
+          {checks.map((c) => <li><h3>{c.name}</h3><p>{c.text}</p></li>)}
+        </ol>
+        <p class="promise">I will never ask for your password by email.</p>
+        <p class="called">Got a call instead? Email <!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--> and I'll confirm it was me.</p>
+      </section>
+
+      <section class="work">
+        <div class="work-head">
+          <h2>Sites I've built</h2>
+          <div class="work-nav">
+            <button type="button" id="prev">Previous</button>
+            <button type="button" id="next">Next</button>
+          </div>
+        </div>
+        <ul class="deck" id="deck" tabindex="0" aria-label="Sites I've built">
+          {work.map((w) => (
+            <li>
+              <div class="card">
+                <Image src={w.image} alt={`Home page of ${w.name}`} widths={[340, 680]} sizes="(min-width: 860px) 620px, 300px" format="webp" quality={60} loading="lazy" />
+                <div class="card-text">
+                  <h3>{w.name}</h3>
+                  <p>{w.text}</p>
+                  <a href={w.url}>Visit {new URL(w.url).hostname}</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="who">
+        <Image src={eric} alt="Eric Gray" widths={[240, 480]} sizes="240px" format="webp" />
+        <div>
+          <h2>You work with Eric</h2>
+          <ul>{bio.facts.map((f) => <li>{f}</li>)}</ul>
+          <p>{bio.text}</p>
+        </div>
+      </section>
+
+      <section class="start" id="start">
+        <div>
+          <h2>Tell me what's broken</h2>
+          <p>I reply {REPLY_TIME}. Rather write an email?</p>
+          <p><!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--></p>
+        </div>
+        <ContractorForm />
+      </section>
     </main>
-    <Footer />
+
+    <footer>
+      <p>Gr8Gray. Eric Gray, Chalmette, Louisiana</p>
+    </footer>
+
+    <div class="sticky" id="sticky"><a class="cta" href="#start"><span>Tell me what's broken</span></a></div>
+
+    <script>
+      import "../lib/homeMotion";
+    </script>
   </body>
 </html>

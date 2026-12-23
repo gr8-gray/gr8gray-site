@@ -1,0 +1,40 @@
+---
+// The made-up business site in the hero: a broken screen underneath, the fixed one on top.
+// Drawn in HTML so it costs no image download. It is a picture, so nothing inside takes focus.
+const LINE = "This domain has expired";
+---
+
+<div
+  class="phone"
+  id="phone"
+  role="img"
+  aria-label="Example phone showing a fence company's website. Broken, it is a dark page saying the domain has expired. Fixed, it shows the company's services, a quote button and two example quote requests."
+>
+  <div class="screen bad">
+    <i class="sk bar"></i>
+    <i class="sk pic"></i>
+    <p class="decode" id="decode" data-text={LINE}>{LINE}</p>
+    <i class="sk line"></i>
+    <i class="sk line short"></i>
+    <i class="sk btn"></i>
+  </div>
+  <div class="screen good">
+    <p class="shop">Batture Fence &amp; Gate</p>
+    <svg viewBox="0 0 290 150" preserveAspectRatio="xMidYMax slice">
+      <rect width="290" height="150" fill="#bfe3f5"></rect>
+      <circle cx="232" cy="38" r="20" fill="#ffd23f"></circle>
+      <path d="M0 100q145-30 290 0v50H0z" fill="#5fa35a"></path>
+      <g fill="#c4763a">
+        {Array.from({ length: 13 }, (_, i) => <path d={`M${i * 23 + 2} 146V74l9-11 9 11v72z`}></path>)}
+      </g>
+      <path d="M0 88h290v7H0zM0 124h290v7H0z" fill="#94531f"></path>
+    </svg>
+    <p class="big">Fences and gates, built right.</p>
+    <p class="small">Wood, iron and vinyl. Free estimates.</p>
+    <p class="quote">Get a quote</p>
+    <div class="toasts">
+      <p class="toast t1"><b>Example</b> New quote request: cedar fence</p>
+      <p class="toast t2"><b>Example</b> New quote request: driveway gate</p>
+    </div>
+  </div>
+</div>

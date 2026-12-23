@@ -1,6 +1,6 @@
 # gr8gray-site
 
-Eric Gray's freelance portfolio. Astro + Tailwind on Cloudflare Pages.
+Gr8Gray: Eric Gray's website repair business. Astro + Tailwind on Cloudflare Pages.
 
 ## Run
 
@@ -21,13 +21,4 @@ Teaser form POSTs to `https://forms.gr8gray.dev/teaser` — see sibling repo `gr
 
 Set the form endpoint via `PUBLIC_FORM_ENDPOINT` env var. Defaults to the production URL above.
 
-## Layout
-
-Single page, anchored sections:
-
-- `#hero` — strap-line + dual CTA
-- `#work` — 5 portfolio entries
-- `#about` — short bio
-- `#contact` — teaser form: name, email and what you need, plus optional details (Phase A: manual reply within 24 hr)
-
-Copy lives in `src/data/` (`about.ts`, `portfolio.ts`) and the section components in `src/components/`.
+See `docs/ARCHITECTURE.md` for the layout and rules.
