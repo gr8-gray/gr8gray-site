@@ -5,6 +5,9 @@ import "../styles/home.css";
 import { Image } from "astro:assets";
 import eric from "../assets/contractors/eric.jpg";
 import bayou from "../assets/work/bayou.png";
+import gcl from "../assets/work/gcl.png";
+import immortalVibes from "../assets/work/immortal-vibes.png";
+import metron from "../assets/work/metron.png";
 import ohw from "../assets/work/ohw.png";
 import ContractorForm from "../components/ContractorForm.astro";
 import ExamplePhone from "../components/ExamplePhone.astro";
@@ -28,13 +31,36 @@ const work = [
     name: "Bayou Charity",
     url: "https://bayoucharity.org",
     image: bayou,
+    alt: "Home page of Bayou Charity",
     text: "A Louisiana nonprofit. Donations, volunteer signup and a members' area.",
+  },
+  {
+    name: "Green Collar Landscaping",
+    url: "https://gcl-wa.com",
+    image: gcl,
+    alt: "Project gallery on the Green Collar Landscaping site",
+    text: "A landscaping company in Washington state. Services, job photos and quote requests.",
+  },
+  {
+    name: "Immortal Vibes",
+    url: "https://theimmortalvibes.com",
+    image: immortalVibes,
+    alt: "Shop page of Immortal Vibes",
+    text: "A clothing brand's online store, with a shop, cart and checkout.",
   },
   {
     name: "Operation Healing Waters",
     url: "https://operationhealingwaters.org",
     image: ohw,
+    alt: "Home page of Operation Healing Waters",
     text: "A nonprofit that runs free fishing trips for veterans and young people.",
+  },
+  {
+    name: "Metron Matrix Solutions",
+    url: "https://metronmatrix.com",
+    image: metron,
+    alt: "Home page of Metron Matrix Solutions",
+    text: "A government contracting company I co-own. Services and a capability statement to download.",
   },
 ];
 const image = new URL("/og-home.png", Astro.site);
@@ -158,7 +184,7 @@ const business = {
           {work.map((w) => (
             <li>
               <div class="card">
-                <Image src={w.image} alt={`Home page of ${w.name}`} widths={[340, 680]} sizes="(min-width: 860px) 620px, 300px" format="webp" quality={60} loading="lazy" />
+                <Image src={w.image} alt={w.alt} widths={[340, 680]} sizes="(min-width: 860px) 620px, 300px" format="webp" quality={60} loading="lazy" />
                 <div class="card-text">
                   <h3>{w.name}</h3>
                   <p>{w.text}</p>
