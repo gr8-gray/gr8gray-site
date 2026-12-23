@@ -91,6 +91,16 @@ test("the switch breaks and fixes the example by keyboard", async ({
   await expect(toggle).toHaveAttribute("aria-checked", after);
 });
 
+test("the carousel shows every site", async ({ page }) => {
+  await expect(page.locator("#deck h3")).toHaveText([
+    "Bayou Charity",
+    "Green Collar Landscaping",
+    "Immortal Vibes",
+    "Operation Healing Waters",
+    "Metron Matrix Solutions",
+  ]);
+});
+
 test("the carousel reaches both ends", async ({ page }) => {
   const next = page.locator("#next");
   await next.scrollIntoViewIfNeeded();
