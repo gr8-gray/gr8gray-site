@@ -70,5 +70,5 @@ export const bio = {
     "Veteran-owned",
     "B.S. in Computer Science, UMGC",
   ],
-  text: "You deal with me from the first call on.",
+  text: "I answer the phone, and I do the work.",
 };

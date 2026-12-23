@@ -32,7 +32,7 @@ if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
   <textarea id="one_liner" name="one_liner" rows="3" required maxlength={TEASER_FIELD_MAX.one_liner} aria-describedby="one_liner-hint"></textarea>
   <p id="one_liner-hint" class="hint">Add your business name and web address if you have one.</p>
 
-  <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light" data-appearance="interaction-only"></div>
+  <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light" data-appearance="interaction-only" data-before-interactive-callback="spamCheckAsks" data-after-interactive-callback="spamCheckDone"></div>
   <button class="button" type="submit">Send</button>
   <p id="form-status" role="status"></p>
   <div class="heart" id="heart" aria-hidden="true" hidden><svg viewBox="0 0 100 92">
@@ -49,6 +49,29 @@ if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
   const status = document.querySelector<HTMLElement>("#form-status");
   const heart = document.getElementById("heart");
   if (form && status) {
+    // True while the spam check shows a box that has to be ticked.
+    let boxShown = false;
+    const w = window as Window & {
+      turnstile?: { reset: () => void };
+      spamCheckAsks?: () => void;
+      spamCheckDone?: () => void;
+    };
+    w.spamCheckAsks = () => {
+      boxShown = true;
+    };
+    w.spamCheckDone = () => {
+      boxShown = false;
+    };
+
+    /** An error that ends with the contact address as a link. */
+    const fail = (text: string) => {
+      const link = document.createElement("a");
+      link.href = `mailto:${form.dataset.email}`;
+      link.textContent = form.dataset.email ?? "";
+      status.className = "failed";
+      status.replaceChildren(text, link, ".");
+    };
+
     // The spam check is only fetched when the form is about two screens away.
     new IntersectionObserver(
       (entries, observer) => {
@@ -80,8 +103,11 @@ if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
       status.textContent = "Sending…";
       if (button) button.disabled = true;
       let ok = false;
+      let missedBox = false;
       try {
-        if (await checked()) {
+        if (!(await checked())) {
+          missedBox = boxShown;
+        } else {
           const r = await fetch(form.action, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -93,18 +119,23 @@ if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
         // Offline or blocked: shown below like any other failure.
       }
       if (button) button.disabled = false;
-      status.className = ok ? "ok" : "failed";
-      status.textContent = ok
-        ? `Sent. I'll reply ${form.dataset.reply}.`
-        : `That did not send. Please email ${form.dataset.email}.`;
+      if (missedBox) {
+        // The box stays as it is, ready to tick.
+        fail(
+          'Please tick the "Verify you are human" box, then press Send again. No box? Email ',
+        );
+        return;
+      }
       if (ok) {
+        status.className = "ok";
+        status.textContent = `Sent. I'll reply ${form.dataset.reply}.`;
         form.reset();
         heart?.removeAttribute("hidden");
+      } else {
+        fail("That did not send. Please email ");
       }
       // Each check is good for one send, so the next try needs a new one.
-      (
-        window as Window & { turnstile?: { reset: () => void } }
-      ).turnstile?.reset();
+      w.turnstile?.reset();
     });
   }
 </script>

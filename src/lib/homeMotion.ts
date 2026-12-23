@@ -79,7 +79,8 @@ function onSeen(el: Element | null, share: number, run: () => void) {
 let watcher: IntersectionObserver | undefined;
 if (motion) {
   toggle?.setAttribute("aria-checked", "false");
-  watcher = onSeen(phone, 0.4, () => {
+  // Phones show only a strip of the example before scrolling, so a strip is enough.
+  watcher = onSeen(phone, 0.1, () => {
     decode();
     intro = window.setTimeout(() => setFixed(true), 750);
   });
