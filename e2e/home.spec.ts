@@ -41,6 +41,26 @@ test("the first screen says what, the offer and what to do", async ({
   }
 });
 
+test("the headline and the example phone fit at every width", async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready);
+  // 320 is a small or zoomed phone; 860 to 1093 is a big phone held sideways or a tablet.
+  for (const width of [320, 360, 390, 859, 860, 932, 1024, 1093, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => {
+      const box = (s: string) =>
+        (document.querySelector(s) as HTMLElement).getBoundingClientRect();
+      return {
+        headline: box(".whole").right - box(".hero-text").right,
+        phone: box("#phone").right - box(".demo").right,
+      };
+    });
+    expect(over.headline, `headline at ${width}px`).toBeLessThanOrEqual(1);
+    expect(over.phone, `phone at ${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("the only price is $0 and no claim goes too far", async ({ page }) => {
   const main = page.locator("main");
   for (const item of [...tags, ...terms, ...checks]) {
@@ -69,6 +89,9 @@ test("the only price is $0 and no claim goes too far", async ({ page }) => {
     await expect(call).toHaveAttribute("href", `tel:${CONTACT_PHONE_E164}`);
   }
   expect(`+1${CONTACT_PHONE.replace(/\D/g, "")}`).toBe(CONTACT_PHONE_E164);
+  await expect(page.locator(".called")).toContainText(
+    `I call from ${CONTACT_PHONE}. It's a Texas area code, but I live in Chalmette.`,
+  );
   await expect(page.locator(".hero .caption")).toContainText("made-up company");
 });
 
@@ -136,6 +159,7 @@ test.describe("with reduced motion", () => {
   test("the page starts, and stays, fixed", async ({ page }) => {
     await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
     await expect(page.locator("html")).not.toHaveClass(/motion|broken/);
+    await expect(page.locator(".good")).toBeVisible();
     await expect(page.locator("#switch")).toHaveAttribute(
       "aria-checked",
       "true",
@@ -203,6 +227,10 @@ test("a failed send says so, keeps the text, and can be tried again", async ({
   await expect(status).toHaveText(
     `That did not send. Please email ${CONTACT_EMAIL}.`,
   );
+  await expect(status.getByRole("link")).toHaveAttribute(
+    "href",
+    `mailto:${CONTACT_EMAIL}`,
+  );
   await expect(page.locator("#heart")).toBeHidden();
   await expect(form.locator('[name="name"]')).toHaveValue("Playwright");
 
@@ -211,6 +239,104 @@ test("a failed send says so, keeps the text, and can be tried again", async ({
   await expect(status).toHaveText("Sent. I'll reply within one business day.");
   expect(tokens).toEqual(["token-1", "token-2"]);
 });
+
+test("a missed spam check box is named, and ticking it lets the form send", async ({
+  page,
+}) => {
+  // Shows a box and gives no token until it is ticked.
+  const askingCheck = `(() => {
+    const box = document.querySelector(".cf-turnstile");
+    const field = document.createElement("input");
+    field.type = "hidden"; field.name = "cf-turnstile-response";
+    const tick = document.createElement("input");
+    tick.type = "checkbox"; tick.id = "fake-box";
+    tick.onchange = () => { field.value = "ticked"; window[box.dataset.afterInteractiveCallback](); };
+    box.append(field, tick);
+    window.turnstile = { reset: () => { throw new Error("the box must stay"); } };
+    window[box.dataset.beforeInteractiveCallback]();
+  })()`;
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: askingCheck }),
+  );
+  let sends = 0;
+  await page.route(`**${TEASER_PATH}`, (route) => {
+    sends++;
+    return route.abort();
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const form = page.locator("#contractor-form");
+  await form.locator('[name="name"]').fill("Playwright");
+  await form.locator('[name="email"]').fill("noreply@example.com");
+  await form.locator('[name="one_liner"]').fill("not a lead");
+  await expect(page.locator("#fake-box")).toBeVisible();
+  const send = form.getByRole("button", { name: "Send" });
+  await send.click();
+  const status = page.locator("#form-status");
+  await expect(status).toHaveText(
+    `Please tick the "Verify you are human" box, then press Send again. No box? Email ${CONTACT_EMAIL}.`,
+    { timeout: 12_000 },
+  );
+  const link = status.getByRole("link", { name: CONTACT_EMAIL });
+  await expect(link).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
+  expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  expect(sends).toBe(0);
+
+  // Once ticked it does send; this failure is a different one, so it says so.
+  await page.locator("#fake-box").check();
+  await page.evaluate(() => {
+    (window as Window & { turnstile?: object }).turnstile = { reset() {} };
+  });
+  await send.click();
+  await expect(status).toHaveText(
+    `That did not send. Please email ${CONTACT_EMAIL}.`,
+  );
+  expect(sends).toBe(1);
+});
+
+test("a spam check that never loads keeps the general message", async ({
+  page,
+}) => {
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.abort(),
+  );
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const form = page.locator("#contractor-form");
+  await form.locator('[name="name"]').fill("Playwright");
+  await form.locator('[name="email"]').fill("noreply@example.com");
+  await form.locator('[name="one_liner"]').fill("not a lead");
+  await form.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator("#form-status")).toHaveText(
+    `That did not send. Please email ${CONTACT_EMAIL}.`,
+    { timeout: 12_000 },
+  );
+});
+
+// Safari's visible area, with its bars showing.
+for (const [width, height] of [
+  [320, 568],
+  [375, 553],
+  [375, 667],
+  [390, 664],
+  [393, 659],
+  [402, 714],
+  [430, 740],
+  [430, 932],
+]) {
+  test(`the first screen lights up without scrolling at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).not.toHaveClass(/broken/, {
+      timeout: 4000,
+    });
+    await expect(page.locator("#switch")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+}
 
 test.describe("on a phone", () => {
   test.skip(({ isMobile }) => !isMobile, "phone layouts only");
