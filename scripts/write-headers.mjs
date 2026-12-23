@@ -6,6 +6,9 @@ import { join } from "node:path";
 
 const dir = process.argv[2] ?? "dist";
 const TURNSTILE = "https://challenges.cloudflare.com";
+// Cloudflare adds its visitor counter to the live domain only, never to previews.
+const COUNTER = "https://static.cloudflareinsights.com";
+const COUNTER_REPORTS = "https://cloudflareinsights.com";
 const MAX_LINE = 2000; // Cloudflare ignores longer lines
 
 const pages = readdirSync(dir, { recursive: true })
@@ -34,11 +37,11 @@ const forms = [...formOrigins][0];
 
 const policy = [
   "default-src 'none'",
-  `script-src 'self' ${TURNSTILE} ${[...hashes].join(" ")}`,
+  `script-src 'self' ${TURNSTILE} ${COUNTER} ${[...hashes].join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self' ${forms}`,
+  `connect-src 'self' ${forms} ${COUNTER_REPORTS}`,
   `frame-src ${TURNSTILE}`,
   `form-action ${forms}`,
   "base-uri 'none'",
