@@ -41,6 +41,26 @@ test("the first screen says what, the offer and what to do", async ({
   }
 });
 
+test("the headline and the example phone fit at every width", async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready);
+  // 320 is a small or zoomed phone; 860 to 1093 is a big phone held sideways or a tablet.
+  for (const width of [320, 360, 390, 859, 860, 932, 1024, 1093, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => {
+      const box = (s: string) =>
+        (document.querySelector(s) as HTMLElement).getBoundingClientRect();
+      return {
+        headline: box(".whole").right - box(".hero-text").right,
+        phone: box("#phone").right - box(".demo").right,
+      };
+    });
+    expect(over.headline, `headline at ${width}px`).toBeLessThanOrEqual(1);
+    expect(over.phone, `phone at ${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("the only price is $0 and no claim goes too far", async ({ page }) => {
   const main = page.locator("main");
   for (const item of [...tags, ...terms, ...checks]) {
