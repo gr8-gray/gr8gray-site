@@ -1,6 +1,7 @@
 ---
-// The short form on /contractors: the three fields the forms Worker requires.
-// Same endpoint and rules as Contact.astro; see src/lib/teaserContract.ts.
+// The short form on the home page: the three fields the forms Worker requires.
+// Endpoint and rules: src/lib/teaserContract.ts.
+import { REPLY_TIME } from "../data/contractors";
 import { CONTACT_EMAIL } from "../data/site";
 import {
   DEFAULT_FORMS_ORIGIN,
@@ -10,7 +11,7 @@ import {
 } from "../lib/teaserContract";
 
 const endpoint = `${import.meta.env.PUBLIC_FORMS_ORIGIN || DEFAULT_FORMS_ORIGIN}${TEASER_PATH}`;
-// Same rule as Contact.astro: the always-passes key is for dev and test builds.
+// The always-passes key is for dev and test builds.
 const testKeyAllowed =
   import.meta.env.DEV || import.meta.env.BUILD_PROFILE === "test";
 const siteKey =
@@ -19,25 +20,34 @@ const siteKey =
 if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
 ---
 
-<form id="contractor-form" action={endpoint} method="POST" data-email={CONTACT_EMAIL}>
+<form id="contractor-form" action={endpoint} method="POST" data-email={CONTACT_EMAIL} data-reply={REPLY_TIME}>
+  <noscript><p class="hint">This form needs JavaScript. Please email me instead.</p></noscript>
   <label for="name">Your name</label>
   <input id="name" name="name" type="text" autocomplete="name" required maxlength={TEASER_FIELD_MAX.name} />
 
   <label for="email">Email</label>
   <input id="email" name="email" type="email" autocomplete="email" required maxlength={TEASER_FIELD_MAX.email} pattern={EMAIL_PATTERN} title="An email address, like name@example.com" />
 
-  <label for="one_liner">What kind of work do you do, and where?</label>
+  <label for="one_liner">What's broken, or what do you need?</label>
   <textarea id="one_liner" name="one_liner" rows="3" required maxlength={TEASER_FIELD_MAX.one_liner} aria-describedby="one_liner-hint"></textarea>
-  <p id="one_liner-hint" class="hint">If you have a website now, add its address.</p>
+  <p id="one_liner-hint" class="hint">Add your business name and web address if you have one.</p>
 
   <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light" data-appearance="interaction-only"></div>
   <button class="button" type="submit">Send</button>
   <p id="form-status" role="status"></p>
+  <div class="heart" id="heart" aria-hidden="true" hidden><svg viewBox="0 0 100 92">
+    <clipPath id="heart-shape"><path d="M50 90C20 66 3 49 3 28 3 13 14 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c13 0 24 10 24 25 0 21-17 38-47 62z"></path></clipPath>
+    <g clip-path="url(#heart-shape)">
+      <path d="M0 0h100v92H0z" fill="#fff"></path>
+      <g class="liquid"><path class="wave" d="M-10 6q20-12 40 0t40 0 40 0 40 0 40 0v100H-10z" fill="#e5384f"></path></g>
+    </g>
+  </svg></div>
 </form>
 
 <script>
   const form = document.querySelector<HTMLFormElement>("#contractor-form");
   const status = document.querySelector<HTMLElement>("#form-status");
+  const heart = document.getElementById("heart");
   if (form && status) {
     // The spam check is only fetched when the form is about two screens away.
     new IntersectionObserver(
@@ -52,29 +62,49 @@ if (!siteKey) throw new Error("Missing PUBLIC_TURNSTILE_SITE_KEY");
       { rootMargin: "1500px" },
     ).observe(form);
 
+    /** The spam check fills this field. It can still be working when someone is quick. */
+    const token = () => new FormData(form).get("cf-turnstile-response");
+    const checked = async () => {
+      const giveUp = Date.now() + 8000;
+      while (!token() && Date.now() < giveUp) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      return Boolean(token());
+    };
+
     const button = form.querySelector("button");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       status.className = "";
+      heart?.setAttribute("hidden", "");
       status.textContent = "Sending…";
       if (button) button.disabled = true;
       let ok = false;
       try {
-        const r = await fetch(form.action, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        });
-        ok = r.ok;
+        if (await checked()) {
+          const r = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+          ok = r.ok;
+        }
       } catch {
         // Offline or blocked: shown below like any other failure.
       }
       if (button) button.disabled = false;
       status.className = ok ? "ok" : "failed";
       status.textContent = ok
-        ? "Sent. I'll reply within 24 hours."
+        ? `Sent. I'll reply ${form.dataset.reply}.`
         : `That did not send. Please email ${form.dataset.email}.`;
-      if (ok) form.reset();
+      if (ok) {
+        form.reset();
+        heart?.removeAttribute("hidden");
+      }
+      // Each check is good for one send, so the next try needs a new one.
+      (
+        window as Window & { turnstile?: { reset: () => void } }
+      ).turnstile?.reset();
     });
   }
 </script>

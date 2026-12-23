@@ -1,7 +1,7 @@
 # gr8gray-site — Architecture
 
 Freelance lead-funnel site for Eric Gray, live at **https://gr8gray.dev**.
-Two-page Astro static site. Its one job: convert a visitor into a teaser-form
+One-page Astro static site. Its one job: convert a visitor into a teaser-form
 submission. The form is handled by a **separate repo** — `gr8-gray/gr8gray-forms`
 (Cloudflare Worker). Read "The site↔forms contract" below before touching the form.
 
@@ -9,37 +9,20 @@ submission. The form is handled by a **separate repo** — `gr8-gray/gr8gray-for
 
 ```
 astro.config.mjs          Astro config: site=https://gr8gray.dev, Tailwind v4 via Vite plugin
-src/pages/work.astro      The portfolio at /work/. Assembles components in order:
-                          Hero → Work → ProductEngineering → About → Contact (+ Nav in components, Footer)
-src/pages/index.astro     The home page: websites for contractors. Own stylesheet
-                          (src/styles/contractors.css, no global.css), text and prices in
-                          src/data/contractors.ts, own short form (ContractorForm.astro, same
-                          forms contract). Set SAMPLE_SITE_URL to show the sample site link.
+src/pages/index.astro     The home page, and the only one. Text in src/data/contractors.ts.
+src/pages/404.astro       Served with a 404 status for unknown addresses
 src/lib/
-  teaserContract.ts       SINGLE SOURCE for the form's field names, max lengths, and
-                          enum values. The in-repo half of the cross-repo contract with
-                          gr8gray-forms/src/contract.ts — read its header before touching.
+  homeMotion.ts           All motion on the home page. Optional: the HTML ships in its final state.
+  teaserContract.ts       SINGLE SOURCE for the form's field names and max lengths. The in-repo half
+                          of the contract with gr8gray-forms/src/contract.ts. Read its header first.
 src/components/
-  Nav.astro               Doc-strip nav markup — currently NOT rendered (imported nowhere;
-                          `docstrip` is absent from the built HTML). Kept intentionally;
-                          wire it into work.astro if the strip should come back.
-  Hero.astro              <section id="hero">, h1 "Sites and apps I have built."
-  Work.astro              <section id="work"> "Recent builds." — renders src/data/portfolio.ts
-  ProductEngineering.astro <section id="pantheon"> "Personal firmware." — the four-figures block
-  About.astro             <section id="how"> "Process — five steps, no surprises."
-  Contact.astro           <section id="contact"> — the teaser form + submit JS. THE money component.
-  PantheonBackground.astro Decorative scroll-reactive background (images in src/assets/pantheon/)
-  Footer.astro            Footer
-src/data/
-  portfolio.ts            Portfolio entries (typed). Add/edit work items HERE, not in Work.astro.
-  about.ts                Bio data consumed by About.astro
-  site.ts                 Shared literals used by 2+ components: SECTION_IDS (anchor
-                          contract), SITE_DOMAIN, LOCATION, REVISION. Edit here, not inline.
-src/styles/global.css     All styling. Fonts: Cormorant Garamond / IBM Plex Mono / IBM Plex Sans.
-src/assets/               Work screenshots and pantheon art as PNG sources; the build
-                          publishes resized WebP copies, never the PNGs
-public/                   Files served as they are: favicon, portrait, robots.txt,
-                          sitemap.xml, og.png (1200x630 link preview)
+  ExamplePhone.astro      The made-up business in the hero, broken and fixed
+  ContractorForm.astro    The form and its submit script. THE money component.
+src/data/                 contractors.ts (page text), site.ts (contact address)
+src/styles/home.css       All styling
+public/                   Files served as they are: favicon, font, robots.txt, sitemap.xml,
+                          _redirects, og-home.png (1200x630 link preview)
+scripts/                  Build steps: version stamp, security headers, production-build check
 design-archive/           Kept source art that must not be published
 .env.example              The two build-time env vars (see below)
 e2e/                      Playwright specs against the LIVE site (see E2E policy)
@@ -51,22 +34,19 @@ e2e/                      Playwright specs against the LIVE site (see E2E policy
 
 ## Cross-cutting rules
 
-- **Content is data-driven.** Portfolio and bio text live in `src/data/*.ts`; components
-  render them. Edit data files for content changes, components only for layout.
-- Single page, anchor navigation. New sections need: a `<section id>`, a Nav link,
-  and (if customer-visible) an E2E assertion in `e2e/`.
-- No client framework — plain Astro + one inline `<script>` in Contact.astro.
-  Keep it that way; the page's pitch is performance.
+- Page text lives in `src/data/contractors.ts`. Claims there must be true and something Eric can keep.
+- No client framework and no new dependencies: plain Astro and small scripts.
+- The page must read in full without JavaScript and with reduced motion.
 
 ## The site↔forms contract (cross-repo trap)
 
-`Contact.astro` and `gr8gray-forms/src/index.ts` are two halves of one feature
+`ContractorForm.astro` and `gr8gray-forms/src/index.ts` are two halves of one feature
 in two repos. **Any change to one side must be mirrored in the other.**
 
 Each repo now single-sources its half:
 
-- this repo: `src/lib/teaserContract.ts` — consumed by `Contact.astro` (endpoint,
-  maxlengths, enum values) and by `e2e/contact-form.spec.ts` (asserts the rendered
+- this repo: `src/lib/teaserContract.ts` — consumed by `ContractorForm.astro` (endpoint,
+  maxlengths, enum values) and by `e2e/home.spec.ts` (asserts the rendered
   DOM matches it).
 - gr8gray-forms: `src/contract.ts` — read by `src/index.ts` `validate()`.
 
@@ -74,7 +54,7 @@ The two contract files cannot import each other (separate repos) — they change
 in lockstep, and each carries a header pointing at the other.
 
 - Endpoint: `POST {PUBLIC_FORMS_ORIGIN}/teaser` (default `https://forms.gr8gray.dev`),
-  JSON body, submitted via `fetch` from the inline script in Contact.astro.
+  JSON body, submitted via `fetch` from the inline script in ContractorForm.astro.
 - Payload fields — names, max lengths, and enum values are validated server-side
   and must match exactly:
 
@@ -89,13 +69,13 @@ in lockstep, and each carries a header pointing at the other.
   | `examples`              | optional string, ≤1000                                                      |
   | `cf-turnstile-response` | Turnstile token (widget injects it into FormData)                           |
 
-  Optional fields sit in a closed `<details>` and are posted as `""` when untouched. The Worker still accepts the
+  The form sends only the three required fields and the token. The Worker still accepts the
   older six-field payload (`name_email`), so it deploys first; this form needs a Worker that knows the short payload.
 
 - Responses the inline script handles: `200 {ok,id}` success; `202` submission
   saved but email delivery failed (still shown as success); `400` validation;
   `403` Turnstile rejection; on non-OK the UI shows the contact email
-  (`CONTACT_EMAIL` in `src/data/site.ts`, upper-cased) as the fallback.
+  (`CONTACT_EMAIL` in `src/data/site.ts`) as the fallback.
 - **CORS (cross-repo, cannot be single-sourced):** the worker allowlists
   `https://gr8gray.dev`, `https://www.gr8gray.dev`, `http://localhost:4321`
   (`ORIGIN_ALLOWLIST` in `gr8gray-forms/src/contract.ts`). A new site origin
@@ -127,8 +107,8 @@ The test Worker's address is kept out of the repo: CI secret `FORMS_TEST_ORIGIN`
 
 - Specs live in `e2e/` and run in Playwright as desktop, Android and iPhone (Chromium for all three, so Safari's own
   rendering bugs are not covered).
-- `npx playwright test` is read-only and targets the **live site** (`E2E_BASE_URL` overrides): sections, nav anchors,
-  the field contract, client-side validation, and on phones no sideways scroll and centered background figures.
+- `npx playwright test` is read-only and targets the **live site** (`E2E_BASE_URL` overrides). `e2e/site.spec.ts`
+  covers headers, redirects and the 404, and skips itself on localhost, which has none of them.
 - `E2E_HAPPY=1` adds `happy-path.spec.ts`, a full submission. It needs a test build, and it blocks the production
   forms origin itself.
 - **Tests must never submit a real lead** — every POST accepted by the production Worker emails Eric.
@@ -143,19 +123,10 @@ E2E_HAPPY=1 E2E_BASE_URL=http://localhost:4321 npx playwright test
 
 ## Known traps
 
-- `hephaestus-manual.png.bak` in design-archive/ is a kept manual crop — don't "clean it up".
-- The pantheon busts load by script (`data-src`), not `loading="lazy"`: their layer is fixed on
-  screen, so the browser would fetch all four at first load. `e2e/images.spec.ts` covers it.
-- robots.txt, sitemap.xml and og.png are written by hand. A new page needs a sitemap entry.
-- Tailwind v4 scans EVERY src file (including .ts and comments) for class
-  candidates. A bare utility word in a comment (e.g. the u-word for
-  "capitalized") adds dead CSS and churns the bundle hash.
-- All component `<script>`s are compiled and inlined into index.html
-  (PantheonBackground's is `is:inline` and emitted verbatim) — script edits
-  change the built HTML directly; there is no separate JS asset.
-- Google Fonts are loaded from CDN; the page depends on network fonts (accepted trade-off).
-- Turnstile dev key `1x00000000000000000000AA` always passes client-side but the
-  live worker still rejects its tokens — local form testing needs the local test env
-  (see "E2E policy").
-- The two `!important` declarations in global.css's phone block are needed: the desktop
-  rules are more specific. `e2e/mobile.spec.ts` covers them; never apply Biome's `--unsafe` fix.
+- `scripts/write-headers.mjs` allows inline scripts by hash and names every outside address the page may use. A new
+  outside script, font, picture or form address is blocked until it is added there.
+- A Turnstile token works for one send, so the form resets the widget after each attempt.
+- robots.txt, sitemap.xml and og-home.png are written by hand. A new page needs a sitemap entry.
+- The `email_off` comments stop Cloudflare from scrambling the address, which would hide it without JavaScript.
+- Turnstile dev key `1x00000000000000000000AA` always passes client-side but the live worker still rejects its
+  tokens. Local form testing needs the local test env (see "E2E policy").

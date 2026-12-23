@@ -1,29 +1,60 @@
 ---
-// The home page: websites for contractors. It has its own light stylesheet and does not
-// load global.css. Text and prices live in src/data/contractors.ts.
-import "../styles/contractors.css";
+// The home page, for local owners who just got an email or a call from Eric.
+// It has its own stylesheet and does not load global.css. Text: src/data/contractors.ts.
+import "../styles/home.css";
 import { Image } from "astro:assets";
 import eric from "../assets/contractors/eric.jpg";
-import greenCollar from "../assets/contractors/green-collar.jpg";
-import sampleHome from "../assets/contractors/sample-home.jpg";
-import sampleQuote from "../assets/contractors/sample-quote.jpg";
+import bayou from "../assets/work/bayou.png";
+import ohw from "../assets/work/ohw.png";
 import ContractorForm from "../components/ContractorForm.astro";
-import PhoneFrame from "../components/PhoneFrame.astro";
+import ExamplePhone from "../components/ExamplePhone.astro";
 import {
   bio,
-  included,
-  OFFER,
-  SAMPLE_SITE_URL,
-  steps,
+  checks,
+  HEADLINE,
+  OFFER_LINE,
+  REPLY_TIME,
+  tags,
   terms,
 } from "../data/contractors";
-import { CONTACT_EMAIL, SITE_DOMAIN } from "../data/site";
+import { CONTACT_EMAIL } from "../data/site";
 
-const price = `${OFFER.down} down. ${OFFER.monthly} a month for ${OFFER.months} months. Then you own it.`;
-const title = `Websites for contractors | Eric Gray, ${SITE_DOMAIN}`;
-const description = `Websites for contractors who are too busy to build one. ${price}`;
+const title = "Gr8Gray | Website repair for New Orleans-area businesses";
+const description =
+  "Dead website, broken contact button or wrong info on Google? Eric Gray in Chalmette fixes it. The first fix is free.";
 const canonical = new URL("/", Astro.site);
-const previewImage = new URL("/og-contractors.png", Astro.site);
+const work = [
+  {
+    name: "Bayou Charity",
+    url: "https://bayoucharity.org",
+    image: bayou,
+    text: "A Louisiana nonprofit. Donations, volunteer signup and a members' area.",
+  },
+  {
+    name: "Operation Healing Waters",
+    url: "https://operationhealingwaters.org",
+    image: ohw,
+    text: "A nonprofit that runs free fishing trips for veterans and young people.",
+  },
+];
+const image = new URL("/og-home.png", Astro.site);
+const business = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Gr8Gray",
+  description,
+  url: canonical,
+  image,
+  email: CONTACT_EMAIL,
+  founder: { "@type": "Person", name: "Eric Gray" },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Chalmette",
+    addressRegion: "LA",
+    addressCountry: "US",
+  },
+  areaServed: "New Orleans metropolitan area",
+};
 ---
 
 <!doctype html>
@@ -33,142 +64,138 @@ const previewImage = new URL("/og-contractors.png", Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fffdf7" />
+    <meta name="theme-color" content="#1d49d6" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE_DOMAIN} />
+    <meta property="og:site_name" content="Gr8Gray" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={previewImage} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eric Gray. Websites for contractors." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Motion is opt-in: without this script the page is already in its final state.
+      // If the page script never arrives, everything goes back to that state.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const root = document.documentElement;
+        root.classList.add("motion", "broken");
+        setTimeout(() => {
+          if (!root.dataset.ready) root.classList.remove("motion", "broken");
+        }, 4000);
+      }
+    </script>
   </head>
   <body>
-    <header class="top">
-      <Image src={eric} alt="" width={44} height={44} densities={[1, 2]} format="webp" loading="eager" />
-      <p><strong>Eric Gray</strong><br />{SITE_DOMAIN}</p>
-      <a href="/work/">My work</a>
-    </header>
+    <div class="hero" id="hero">
+      <div class="day" aria-hidden="true"></div>
+      <header class="top">
+        <Image src={eric} alt="" width={44} height={44} densities={[1, 2]} format="webp" loading="eager" />
+        <p><strong>Gr8Gray</strong><br />Eric Gray, Chalmette</p>
+      </header>
+      <div class="hero-grid">
+        <div class="hero-text">
+          <h1>{HEADLINE.before} <span class="whole">{HEADLINE.place}</span> {HEADLINE.after}</h1>
+          <p class="lead">{OFFER_LINE}</p>
+          <a class="cta" id="hero-button" href="#start"><span>Tell me what's broken</span></a>
+        </div>
+        <div class="demo">
+          <button class="switch" id="switch" type="button" role="switch" aria-checked="true" aria-label="Show the fixed site">
+            <span class="word off">Broken</span>
+            <span class="track"><span class="knob"></span></span>
+            <span class="word on">Fixed</span>
+          </button>
+          <ExamplePhone />
+          <p class="caption">An example. Batture Fence &amp; Gate is a made-up company.</p>
+        </div>
+      </div>
+    </div>
 
     <main>
-      <section class="hero">
-        <div class="hero-text">
-          <h1>Turn visitors into quote requests.</h1>
-          <p class="lead">Websites for contractors who are too busy to build one.</p>
-          <p class="price">{price}</p>
-          <a class="button" id="hero-button" href="#start">Get started</a>
-        </div>
-        <figure>
-          <PhoneFrame src={sampleHome} eager alt="Home page of a sample fence company site on a phone: a yellow sign with the phone number and a Get a quote button." />
-          <figcaption>
-            Sample site. Batture Fence &amp; Gate is a made-up company.
-            {SAMPLE_SITE_URL && <a href={SAMPLE_SITE_URL}>See it live</a>}
-          </figcaption>
-        </figure>
+      <section class="fix">
+        <h2>What I fix</h2>
+        <ul class="tags" id="tags">
+          {tags.map((t, i) => <li style={`--i:${i}`}><h3>{t.name}</h3><p>{t.text}</p></li>)}
+        </ul>
       </section>
 
-      <section class="get">
+      <section class="offer" id="offer">
+        <div class="zero">
+          <span class="sr">$0</span>
+          <span class="odo" aria-hidden="true">$<span class="slot"><span class="reel">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <span>{n}</span>)}</span></span></span>
+        </div>
         <div>
-          <h2>What you get</h2>
-          <ul>
-            {included.map((i) => <li><h3>{i.name}</h3><p>{i.text}</p></li>)}
-          </ul>
-        </div>
-        <figure>
-          <figcaption>The quote form on the same sample site</figcaption>
-          <PhoneFrame src={sampleQuote} cut alt="Quote form asking what the customer needs and about how much fence." />
-        </figure>
-      </section>
-
-      <section class="real">
-        <figure>
-          <PhoneFrame src={greenCollar} cut alt="Home page of the Green Collar Landscaping site on a phone." />
-        </figure>
-        <div>
-          <h2>A real one: Green Collar Landscaping</h2>
-          <p>I built this site for a landscaping and hardscaping company in Washington state. It lists each service, shows job photos and takes quote requests.</p>
-          <p><a href="https://gcl-wa.com">Visit gcl-wa.com</a></p>
-        </div>
-      </section>
-
-      <section class="how">
-        <h2>How it works</h2>
-        <ol>
-          {steps.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
-        </ol>
-      </section>
-
-      <section class="cost">
-        <h2>What it costs</h2>
-        <div class="sheet">
-          <dl class="amounts">
-            <div><dt>To start</dt><dd>{OFFER.down}</dd></div>
-            <div><dt>Each month, for {OFFER.months} months</dt><dd>{OFFER.monthly}</dd></div>
-            <div class="total"><dt>After {OFFER.months} payments</dt><dd>You own the site</dd></div>
-          </dl>
-          <dl class="terms">
-            <div><dt>Once you own it</dt><dd>Keep hosting and small updates for {OFFER.after} a month if you want them, or take the site elsewhere. To keep the monthly Google work and posts too, stay at {OFFER.monthly}.</dd></div>
-            <div><dt>Want Google ads too?</dt><dd>I can run them for {OFFER.ads} more a month, and you can stop any month. You set the budget and pay Google directly. Nobody can promise how many calls you will get, but you will see what you spent and what came in.</dd></div>
+          <h2>Your first fix costs nothing</h2>
+          <dl>
             {terms.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}
           </dl>
         </div>
       </section>
 
+      <section class="check">
+        <h2>Got an email from me? Check it yourself.</h2>
+        <ol>
+          {checks.map((c) => <li><h3>{c.name}</h3><p>{c.text}</p></li>)}
+        </ol>
+        <p class="promise">I will never ask for your password by email.</p>
+        <p class="called">Got a call instead? Email <!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--> and I'll confirm it was me.</p>
+      </section>
+
+      <section class="work">
+        <div class="work-head">
+          <h2>Sites I've built</h2>
+          <div class="work-nav">
+            <button type="button" id="prev">Previous</button>
+            <button type="button" id="next">Next</button>
+          </div>
+        </div>
+        <ul class="deck" id="deck" tabindex="0" aria-label="Sites I've built">
+          {work.map((w) => (
+            <li>
+              <div class="card">
+                <Image src={w.image} alt={`Home page of ${w.name}`} widths={[340, 680]} sizes="(min-width: 860px) 620px, 300px" format="webp" quality={60} loading="lazy" />
+                <div class="card-text">
+                  <h3>{w.name}</h3>
+                  <p>{w.text}</p>
+                  <a href={w.url}>Visit {new URL(w.url).hostname}</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section class="who">
-        <Image src={eric} alt="Eric Gray" widths={[200, 400]} sizes="200px" format="webp" />
+        <Image src={eric} alt="Eric Gray" widths={[240, 480]} sizes="240px" format="webp" />
         <div>
           <h2>You work with Eric</h2>
-          <ul>
-            {bio.facts.map((f) => <li>{f}</li>)}
-          </ul>
+          <ul>{bio.facts.map((f) => <li>{f}</li>)}</ul>
           <p>{bio.text}</p>
         </div>
       </section>
 
       <section class="start" id="start">
         <div>
-          <h2>Tell me about your business</h2>
-          <p>I reply within 24 hours. Rather write an email?</p>
-          <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+          <h2>Tell me what's broken</h2>
+          <p>I reply {REPLY_TIME}. Rather write an email?</p>
+          <p><!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--></p>
         </div>
         <ContractorForm />
       </section>
     </main>
 
     <footer>
-      <p>Eric Gray, Chalmette, Louisiana</p>
-      <p><a href="/work/">More of my work</a></p>
+      <p>Gr8Gray. Eric Gray, Chalmette, Louisiana</p>
     </footer>
 
-    <div class="sticky" id="sticky"><a class="button" href="#start">Get started</a></div>
+    <div class="sticky" id="sticky"><a class="cta" href="#start"><span>Tell me what's broken</span></a></div>
 
     <script>
-      // The bottom button appears once the first one has scrolled away, and
-      // goes before the form arrives, so it can never cover a field.
-      const bar = document.getElementById("sticky");
-      const first = document.getElementById("hero-button");
-      const start = document.getElementById("start");
-      if (bar && first && start) {
-        const update = () => {
-          const show =
-            first.getBoundingClientRect().bottom < 0 &&
-            start.getBoundingClientRect().top > window.innerHeight;
-          bar.classList.toggle("shown", show);
-        };
-        addEventListener("scroll", update, { passive: true });
-        addEventListener("resize", update);
-        update();
-      }
+      import "../lib/homeMotion";
     </script>
   </body>
 </html>

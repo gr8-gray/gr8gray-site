@@ -1,79 +1,66 @@
-/** Text and prices for the home page. */
+/** Text for the home page. */
 
-/** The only prices on the page. `after` is optional, once the site is paid. */
-export const OFFER = {
-  down: "$0",
-  monthly: "$150",
-  months: 12,
-  after: "$50",
-  ads: "$25",
-} as const;
+export const REPLY_TIME = "within one business day";
 
-/** Address of the live sample site. While empty, no link to it is shown. */
-export const SAMPLE_SITE_URL: string = "";
+/** The place is separate so it never breaks across two lines. */
+export const HEADLINE = {
+  before: "I fix broken websites for",
+  place: "New Orleans-area",
+  after: "businesses.",
+};
+export const OFFER_LINE =
+  "The first fix is free: one broken thing that takes me a day or less.";
 
-export const included = [
+export const tags = [
   {
-    name: "A site for your work",
-    text: "Your services, job photos and areas, in your colors, with your number one tap away.",
+    name: "Site won't open",
+    text: "Expired web addresses, dead hosting, security warnings.",
   },
   {
-    name: "A quote form for your trade",
-    text: "It asks what you need to know before you call back, and goes to your email.",
+    name: "Buttons go nowhere",
+    text: "Contact buttons, forms and phone links that do nothing.",
   },
   {
-    name: "Your Google profile, kept current",
-    text: "I set it up or fix it, and match your name and number on the main directories. You own it.",
+    name: "Google has it wrong",
+    text: "Old hours, an old number, a link to someone else's site.",
   },
   {
-    name: "A Google or social media post each month",
-    text: "Text me a photo of a finished job and a sentence about it. I write the post, put it on Google or Facebook, and add the job to your site. Forgot? I use one of your older photos.",
-  },
-  {
-    name: "An easy way to ask for reviews",
-    text: "A link to text your customers, and a card with a code they can scan.",
-  },
-  {
-    name: "A short report each month",
-    text: "What I did, how many quote requests came in, and the calls Google counted.",
-  },
-  {
-    name: "Hosting and small changes",
-    text: "I keep the site online and make up to two small changes a month, like new photos or new hours.",
-  },
-];
-
-export const steps = [
-  {
-    name: "Tell me about your business",
-    text: "Use the form on this page. I reply within 24 hours.",
-  },
-  {
-    name: "We talk for 45 minutes",
-    text: "What you do, the jobs you want, where you work. Then you get the terms in writing.",
-  },
-  {
-    name: "You send photos, I build",
-    text: "It usually takes two weeks. You see it before anyone else does.",
-  },
-  {
-    name: "Your site goes live",
-    text: "I connect your domain, and requests start going to your email.",
+    name: "Quotes get lost",
+    text: "Requests that land in spam, or in an inbox nobody checks.",
   },
 ];
 
 export const terms = [
   {
-    name: "Leaving early",
-    text: "Give 30 days' notice. The site comes down, unless you pay the remaining months and keep it.",
+    name: "What's free",
+    text: "One fix per business: one broken thing that takes me a day or less.",
   },
   {
-    name: "Bigger changes",
-    text: "Quoted separately.",
+    name: "What isn't",
+    text: "Anything bigger. I write down the price first, and you decide. Renewals, like your web address, you pay straight to the company that sells them.",
   },
   {
-    name: "Your domain",
-    text: "You buy it, and it stays in your name.",
+    name: "If I need access",
+    text: "You invite me to the account, or we do it together. You keep your passwords.",
+  },
+  {
+    name: "Why I do it",
+    text: "I'm building a track record with local businesses. A fix you can see says more than a sales pitch.",
+  },
+];
+
+export const checks = [
+  {
+    name: "Try your own site",
+    text: "Type your web address into your phone. Don't use a link from any email, mine included.",
+  },
+  {
+    name: "Try it the way customers do",
+    text: "Search your business name on Google and tap the website button. See where it takes you.",
+  },
+  {
+    name: "Then decide",
+    text: "If I was right, write me back. If I was wrong, you've lost two minutes.",
   },
 ];
 
@@ -83,5 +70,5 @@ export const bio = {
     "Veteran-owned",
     "B.S. in Computer Science, UMGC",
   ],
-  text: "I take one project at a time, and you deal with me from the first call on.",
+  text: "You deal with me from the first call on.",
 };

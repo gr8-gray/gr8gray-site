@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/stamp-version.mjs",
+    "build": "astro build && node scripts/stamp-version.mjs && node scripts/write-headers.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "prepare": "lefthook install",
