@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { CONTACT_PHONE_E164 } from "../src/data/site";
 
 // What search engines and link previews read. A missing
 // file shows up as an HTML page, so the content type is checked too.
@@ -43,6 +44,7 @@ test("search engines are told who, what and where", async ({ page }) => {
   expect(data["@type"]).toBe("LocalBusiness");
   expect(data.name).toBe("Gr8Gray");
   expect(data.address.addressLocality).toBe("Chalmette");
+  expect(data.telephone).toBe(CONTACT_PHONE_E164);
 });
 
 test("robots.txt and sitemap.xml are real files", async ({ request }) => {

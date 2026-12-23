@@ -7,7 +7,11 @@ import {
   tags,
   terms,
 } from "../src/data/contractors";
-import { CONTACT_EMAIL } from "../src/data/site";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_E164,
+} from "../src/data/site";
 import {
   EMAIL_PATTERN,
   TEASER_FIELD_MAX,
@@ -58,8 +62,13 @@ test("the only price is $0 and no claim goes too far", async ({ page }) => {
     /a month|monthly|24 hours|SDVOSB|VOSB|certified|clearance|guarantee/i,
   );
   expect(text, "no code shows on the page").not.toMatch(/<!--|-->|undefined/);
-  // Eric's number is not published.
-  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  // Every phone link shows and dials the same number.
+  const calls = page.locator('a[href^="tel:"]');
+  await expect(calls).toHaveText([CONTACT_PHONE, CONTACT_PHONE]);
+  for (const call of await calls.all()) {
+    await expect(call).toHaveAttribute("href", `tel:${CONTACT_PHONE_E164}`);
+  }
+  expect(`+1${CONTACT_PHONE.replace(/\D/g, "")}`).toBe(CONTACT_PHONE_E164);
   await expect(page.locator(".hero .caption")).toContainText("made-up company");
 });
 
@@ -104,6 +113,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".good")).toBeVisible();
     await expect(page.locator("#tags")).toContainText(tags[0].text);
     await expect(page.locator("#start").getByText(CONTACT_EMAIL)).toBeVisible();
+    await expect(page.locator("#start").getByText(CONTACT_PHONE)).toBeVisible();
     // Playwright does not render noscript text, so this reads the page source.
     expect(await (await page.request.get("/")).text()).toContain(
       "This form needs JavaScript.",

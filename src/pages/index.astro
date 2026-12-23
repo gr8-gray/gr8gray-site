@@ -17,7 +17,7 @@ import {
   tags,
   terms,
 } from "../data/contractors";
-import { CONTACT_EMAIL } from "../data/site";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_E164 } from "../data/site";
 
 const title = "Gr8Gray | Website repair for New Orleans-area businesses";
 const description =
@@ -46,6 +46,7 @@ const business = {
   url: canonical,
   image,
   email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE_E164,
   founder: { "@type": "Person", name: "Eric Gray" },
   address: {
     "@type": "PostalAddress",
@@ -142,7 +143,7 @@ const business = {
           {checks.map((c) => <li><h3>{c.name}</h3><p>{c.text}</p></li>)}
         </ol>
         <p class="promise">I will never ask for your password by email.</p>
-        <p class="called">Got a call instead? Email <!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--> and I'll confirm it was me.</p>
+        <p class="called">Got a call instead? I call from <a href={`tel:${CONTACT_PHONE_E164}`}>{CONTACT_PHONE}</a>. Not sure it was me? Email <!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--> and I'll tell you.</p>
       </section>
 
       <section class="work">
@@ -181,7 +182,8 @@ const business = {
       <section class="start" id="start">
         <div>
           <h2>Tell me what's broken</h2>
-          <p>I reply {REPLY_TIME}. Rather write an email?</p>
+          <p>I reply {REPLY_TIME}. Rather call or write an email?</p>
+          <p><a href={`tel:${CONTACT_PHONE_E164}`}>{CONTACT_PHONE}</a></p>
           <p><!--email_off--><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><!--/email_off--></p>
         </div>
         <ContractorForm />
