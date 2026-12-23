@@ -18,6 +18,8 @@ test("security headers are sent", async ({ request }) => {
   expect(policy).toContain("default-src 'none'");
   expect(policy).toContain("frame-ancestors 'none'");
   expect(policy).toContain(DEFAULT_FORMS_ORIGIN);
+  // Cloudflare's visitor counter, which previews do not have.
+  expect(policy).toContain("https://static.cloudflareinsights.com");
   expect(policy.match(/script-src [^;]*/)?.[0]).not.toContain("unsafe");
 });
 
